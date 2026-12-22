@@ -3,9 +3,8 @@ const CATS = [
   {id: 'english', name: 'English', icon: 'languages', emoji: '💬', kids: ['words', 'phrases', 'say']},
   {id: 'books', name: 'Books', icon: 'book-open', emoji: '📖', kids: ['quotes', 'summaries']},
   {id: 'backend', name: 'Backend', icon: 'server', emoji: '⚙️', kids: ['apis', 'databases', 'sysdesign', 'go']},
-  {id: 'frontend', name: 'Frontend', icon: 'panels-top-left', emoji: '🎨', kids: ['components', 'designwords']},
+  {id: 'design', name: 'Design', icon: 'palette', emoji: '🎨', kids: ['components', 'designwords', 'styles', 'flows']},
   {id: 'bigtech', name: 'Big tech', icon: 'building-2', emoji: '🏙️', kids: ['sysdesign', 'howbuilt']},
-  {id: 'growth', name: 'Growth', icon: 'sprout', emoji: '🌱', kids: ['goals', 'habits']},
 ];
 /* n = cards, due = today, know = share remembered (null: thoughts, never graded) */
 const SUBS = {
@@ -21,12 +20,12 @@ const SUBS = {
   components: {name: 'Component names', n: 23, due: 3, know: .74, cards: ['Snackbar', 'Skeleton screen', 'Bottom sheet']},
   designwords: {name: 'Design words', n: 18, due: 0, know: .7, cards: ['Contrast', 'White space', 'Hierarchy']},
   howbuilt: {name: 'How they build', n: 27, due: 1, know: .63, cards: ['Feature flags', 'Error budget', 'One big repo']},
-  goals: {name: 'Goals', n: 9, due: 0, know: null, cards: ['Read before sleep', 'Learn one new thing a day', 'Speak up in meetings']},
-  habits: {name: 'Habits', n: 24, due: 0, know: .8, cards: ['Two-minute rule', 'Same time, same place', 'Plan tomorrow tonight']},
+  styles: {name: 'Styles', n: 14, due: 0, know: .64, cards: ['Flat design', 'Glass effect', 'Bento grid']},
+  flows: {name: 'Screens and flows', n: 12, due: 0, know: .75, cards: ['Empty state', 'Onboarding', 'Pull to refresh']},
 };
 const PLAN = [
   {name: 'Words', n: 12, min: 4, c: 0, sub: 'English'},
-  {name: 'Look and name', n: 3, min: 1, c: 3, sub: 'Frontend'},
+  {name: 'Look and name', n: 3, min: 1, c: 3, sub: 'Design'},
   {name: 'Say it yourself', n: 3, min: 2, c: 2, sub: 'Backend'},
   {name: 'How it works', n: 6, min: 2, c: 4, sub: 'Backend, Big tech, Books'},
 ];
@@ -36,7 +35,7 @@ const SESSION = [
   {kind: 'word', c: 0, sub: 'New words', word: 'articulate', say: '/ɑːrˈtɪkjuleɪt/', part: 'verb',
     mean: 'To say a thought clearly, in good words.', ex: 'I know the answer, but I can’t <b>articulate</b> it.', uz: 'fikrni aniq ifodalash', from: 'From your reading, page 41'},
   {kind: 'picture', c: 3, sub: 'Component names', ask: 'What is this called?', word: 'Snackbar',
-    mean: 'A short message at the bottom that goes away by itself. It can hold one action, like Undo.', ex: 'On the web, people often say <b>toast</b>.', from: 'From a chat with Claude'},
+    mean: 'A short message at the bottom that goes away by itself. On the web it is often called a toast.', use: 'After delete, show a <b>snackbar</b> with Undo for 5 seconds.', from: 'From a chat with Claude'},
   {kind: 'say', c: 2, sub: 'APIs', ask: 'Explain idempotency to a new teammate, in two sentences.', word: 'Idempotency',
     mean: 'Doing it twice leaves the same result as doing it once. So if the network fails, the client can safely send the same request again.',
     points: ['Same result when repeated', 'Safe to retry', 'A real example'], from: 'From a chat with Claude'},

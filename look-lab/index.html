@@ -114,6 +114,20 @@ body.ph.sheet #fab{display:none}
 [data-cat=off] .ic{background:var(--card2);color:var(--cink)}
 [data-cat=full] .tint .ic{background:color-mix(in srgb,var(--fi) 13%,var(--f))}
 
+/* band: the card keeps the ground's colour, the category is a strong band on it */
+[data-cat=band] .tint{overflow:hidden}
+[data-cat=band] .tint .chip,[data-cat=band] .tile .tp{background:var(--f);color:var(--fi)}
+[data-cat=band] .tint .chip{margin:-20px -22px 0!important;padding:13px 22px!important}
+[data-cat=band] .quote .chip{margin:-20px -24px 0!important;padding:13px 24px!important}
+[data-cat=band] .pile .top .chip{margin:-22px -22px 0!important}
+[data-cat=band] .tile .tp{margin:-16px -16px 0!important;padding:11px 14px!important;width:calc(100% + 32px);align-items:center}
+[data-cat=band] .tint :is(.chip,.tp) .ic,[data-cat=band] .tp .due{background:color-mix(in srgb,var(--fi) 14%,var(--f));color:var(--fi)}
+[data-cat=band] .plan .row>.ic{align-self:stretch;height:auto;width:64px;margin:-13px 2px -13px -13px!important;border-radius:0}
+[data-cat=band] .tree .hd2>.ic{align-self:stretch;height:auto;width:64px;margin:-12px 1px -12px -12px!important;border-radius:0}
+[data-cat=band] .book{padding-top:26px!important}
+[data-cat=band] .book::before{content:'';position:absolute;left:0;right:0;top:0;height:13px;background:var(--f)}
+[data-cat=band][data-depth=lines] .tint::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cink) 62%,var(--sf))}
+
 /* keys */
 .key{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:0 20px!important;border-radius:var(--rk);background:var(--acc)!important;color:var(--accink);font-size:18px;font-weight:800!important;letter-spacing:calc(var(--trk) * .4)!important;text-align:center!important;transition:transform .14s var(--out),box-shadow .14s var(--out)}
 [data-depth=soft] .key{box-shadow:0 12px 22px -12px var(--acc)}
@@ -198,8 +212,8 @@ body.ph.sheet #fab{display:none}
 .chip .ic{--z:34px}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .hero{font-size:46px;line-height:1.06;overflow-wrap:anywhere}
-.ask{font-size:27px;line-height:1.24;font-weight:800;letter-spacing:var(--trk);text-wrap:balance}
-.ask.w{font-weight:var(--wwt);letter-spacing:var(--wtrk)}
+.ask{font-size:27px;line-height:1.24;text-wrap:balance}
+.ask,.askq{font-family:var(--qfont),system-ui,serif;font-weight:var(--qwt);letter-spacing:var(--qtrk)}
 .say{display:flex;align-items:center;gap:12px}
 .mean{font-size:20px;line-height:1.4}
 .box{background:var(--card2);border-radius:calc(var(--r) * .55);padding:14px 16px!important}
@@ -239,7 +253,7 @@ body.ph.sheet #fab{display:none}
 [data-open=unfold] .open:not(.one) .front{flex-grow:0!important}
 [data-open=unfold] .open:not(.one) .back{flex-grow:1!important;opacity:1;margin-top:10px;padding:20px 22px!important}
 [data-open=unfold] .open .front .write,[data-open=unfold] .open .front .hint{display:none}
-[data-open=unfold] .open .front .hero{font-size:34px}[data-open=unfold] .open .front .ask{font-size:20px}[data-open=unfold] .open .front .demo{height:120px}
+[data-open=unfold] .open .front .hero{font-size:34px}[data-open=unfold] .open .front .ask{font-size:20px}[data-open=unfold] .open .front .demo{height:92px}[data-open=unfold] .open .back .mid{gap:10px}[data-open=unfold] .open .back .hero{font-size:32px!important}
 [data-open=unfold] .open .back .rep{display:none}
 .hold:not(.open) .back{pointer-events:none}.open .front{pointer-events:none}
 /* the picture card: a little screen where the thing happens */
@@ -271,6 +285,7 @@ body.ph.sheet #fab{display:none}
 .kids>div{overflow:hidden;min-height:0}
 .kid{display:flex!important;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 16px 0 70px!important;border-top:1px solid color-mix(in srgb,var(--cink) 10%,transparent)!important;font-weight:600!important}
 .kids>div[inert]{visibility:hidden}
+.newc{display:flex!important;align-items:center;justify-content:center;gap:9px;min-height:60px;width:100%;border-radius:var(--r);font-weight:700!important;color:var(--ink2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 26%,transparent)}
 .shelf{display:flex;flex-direction:column;gap:10px}
 .shelf .ti{display:flex!important;align-items:center;gap:11px;width:100%;min-height:44px}
 .shelf .ti .ic{--z:36px}
@@ -353,7 +368,8 @@ const ICONS = {
  "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
  "message-circle": "<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\" />",
  "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />",
- "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />"
+ "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />",
+ "palette": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />"
 };
 /* The eight colour sets, day and night. Change a colour here, then: node build.mjs
    bg = the ground (bgs = its colours, for the contrast check), ink = words on the ground,
@@ -385,7 +401,8 @@ const PALETTES = {
     day:   {bgs: ['#EFEFEB', '#EFEFEB'], ink: '#141414', ink2: '#565653', card: '#FCFCFA', card2: '#E8E8E3', cink: '#141414', cink2: '#5A5A57', acc: '#1A1A1A', accink: '#FAFAF8', lip: '#6E6E69', acct: '#1A1A1A'},
     night: {bgs: ['#000000', '#000000'], ink: '#F4F4F1', ink2: '#A3A3A0', card: '#171717', card2: '#282828', cink: '#F4F4F1', cink2: '#B0B0AD', acc: '#F4F4F1', accink: '#111111', lip: '#8E8E8A', acct: '#F4F4F1'}},
 };
-const HUES = [255, 45, 152, 335, 92, 200];   // English, Books, Backend, Frontend, Big tech, Growth
+const HUES = [255, 42, 153, 348, 300, 200];   // English, Books, Backend, Design, Big tech, one spare
+const NIGHT_L = [.475, .495, .47, .485, .48, .47];   // at night: bright enough to stay clean, dark enough for white words
 
 /* oklch → hex, pulling the chroma in until it fits sRGB */
 function oklch(L, C, H) {
@@ -401,8 +418,8 @@ function oklch(L, C, H) {
 /* f = the fill, i = words on it, i2 = quieter words, d = a small strong mark */
 function catColours(pal, night) {
   const k = PALETTES[pal].chroma;
-  return HUES.map((h) => night
-    ? {f: oklch(.385, .072 * k, h), i: oklch(.955, .022 * k, h), i2: oklch(.845, .045 * k, h), d: oklch(.77, .12 * k, h)}
+  return HUES.map((h, n) => night
+    ? {f: oklch(NIGHT_L[n], .118 * k, h), i: oklch(.97, .015 * k, h), i2: oklch(.9, .035 * k, h), d: oklch(.77, .12 * k, h)}
     : {f: oklch(.875, .072 * k, h), i: oklch(.275, .06 * k, h), i2: oklch(.42, .065 * k, h), d: oklch(.58, .14 * k, h)});
 }
 if (typeof module !== 'undefined') module.exports = {PALETTES, HUES, oklch, catColours};
@@ -412,9 +429,8 @@ const CATS = [
   {id: 'english', name: 'English', icon: 'languages', emoji: '💬', kids: ['words', 'phrases', 'say']},
   {id: 'books', name: 'Books', icon: 'book-open', emoji: '📖', kids: ['quotes', 'summaries']},
   {id: 'backend', name: 'Backend', icon: 'server', emoji: '⚙️', kids: ['apis', 'databases', 'sysdesign', 'go']},
-  {id: 'frontend', name: 'Frontend', icon: 'panels-top-left', emoji: '🎨', kids: ['components', 'designwords']},
+  {id: 'design', name: 'Design', icon: 'palette', emoji: '🎨', kids: ['components', 'designwords', 'styles', 'flows']},
   {id: 'bigtech', name: 'Big tech', icon: 'building-2', emoji: '🏙️', kids: ['sysdesign', 'howbuilt']},
-  {id: 'growth', name: 'Growth', icon: 'sprout', emoji: '🌱', kids: ['goals', 'habits']},
 ];
 /* n = cards, due = today, know = share remembered (null: thoughts, never graded) */
 const SUBS = {
@@ -430,12 +446,12 @@ const SUBS = {
   components: {name: 'Component names', n: 23, due: 3, know: .74, cards: ['Snackbar', 'Skeleton screen', 'Bottom sheet']},
   designwords: {name: 'Design words', n: 18, due: 0, know: .7, cards: ['Contrast', 'White space', 'Hierarchy']},
   howbuilt: {name: 'How they build', n: 27, due: 1, know: .63, cards: ['Feature flags', 'Error budget', 'One big repo']},
-  goals: {name: 'Goals', n: 9, due: 0, know: null, cards: ['Read before sleep', 'Learn one new thing a day', 'Speak up in meetings']},
-  habits: {name: 'Habits', n: 24, due: 0, know: .8, cards: ['Two-minute rule', 'Same time, same place', 'Plan tomorrow tonight']},
+  styles: {name: 'Styles', n: 14, due: 0, know: .64, cards: ['Flat design', 'Glass effect', 'Bento grid']},
+  flows: {name: 'Screens and flows', n: 12, due: 0, know: .75, cards: ['Empty state', 'Onboarding', 'Pull to refresh']},
 };
 const PLAN = [
   {name: 'Words', n: 12, min: 4, c: 0, sub: 'English'},
-  {name: 'Look and name', n: 3, min: 1, c: 3, sub: 'Frontend'},
+  {name: 'Look and name', n: 3, min: 1, c: 3, sub: 'Design'},
   {name: 'Say it yourself', n: 3, min: 2, c: 2, sub: 'Backend'},
   {name: 'How it works', n: 6, min: 2, c: 4, sub: 'Backend, Big tech, Books'},
 ];
@@ -445,7 +461,7 @@ const SESSION = [
   {kind: 'word', c: 0, sub: 'New words', word: 'articulate', say: '/ɑːrˈtɪkjuleɪt/', part: 'verb',
     mean: 'To say a thought clearly, in good words.', ex: 'I know the answer, but I can’t <b>articulate</b> it.', uz: 'fikrni aniq ifodalash', from: 'From your reading, page 41'},
   {kind: 'picture', c: 3, sub: 'Component names', ask: 'What is this called?', word: 'Snackbar',
-    mean: 'A short message at the bottom that goes away by itself. It can hold one action, like Undo.', ex: 'On the web, people often say <b>toast</b>.', from: 'From a chat with Claude'},
+    mean: 'A short message at the bottom that goes away by itself. On the web it is often called a toast.', use: 'After delete, show a <b>snackbar</b> with Undo for 5 seconds.', from: 'From a chat with Claude'},
   {kind: 'say', c: 2, sub: 'APIs', ask: 'Explain idempotency to a new teammate, in two sentences.', word: 'Idempotency',
     mean: 'Doing it twice leaves the same result as doing it once. So if the network fails, the client can safely send the same request again.',
     points: ['Same result when repeated', 'Safe to retry', 'A real example'], from: 'From a chat with Claude'},
@@ -488,12 +504,12 @@ const OPT = {
   night: {t: 'Day or night', n: 2, v: [['no', 'Day'], ['yes', 'Night']]},
   colours: {t: 'Colours', n: 4, v: Object.keys(PALETTES).map((k) => [k, PALETTES[k].name])},
   font: {t: 'Letters', n: 2, v: Object.keys(FONTS).map((k) => [k, FONTS[k].name])},
-  words: {t: 'The word on a card', n: 2, v: [['same', 'Same letters'], ['book', 'Like in a book']]},
+  words: {t: 'Letters on a card', to: 'card', n: 3, v: [['same', 'Same'], ['book', 'Book', 'words, quotes'], ['bookq', 'Book', 'questions too']]},
   corners: {t: 'Corners', n: 4, v: [['round', 'Round'], ['soft', 'Soft'], ['medium', 'Medium'], ['sharp', 'Sharp']]},
   depth: {t: 'Depth', n: 4, v: [['flat', 'Flat'], ['soft', 'Shadow'], ['raised', 'Raised'], ['lines', 'Lines']]},
-  cat: {t: 'Category colours', n: 3, v: [['off', 'None'], ['hint', 'A little'], ['full', 'Whole card']]},
+  cat: {t: 'Category colours', n: 4, v: [['off', 'None'], ['hint', 'A little'], ['band', 'Band'], ['full', 'Whole card']]},
   icon: {t: 'Category pictures', n: 3, v: [['emoji', 'Emoji'], ['line', 'Icons'], ['letter', 'Letters']]},
-  today: {t: 'Today', to: 'today', n: 3, v: [['button', 'One button', 'and a thought'], ['pile', 'The pile', 'tap the top card'], ['plan', 'The plan', 'what is inside']]},
+  today: {t: 'Today', to: 'today', n: 2, v: [['button', 'One button', 'and a thought'], ['pile', 'The pile', 'tap the top card'], ['plan', 'The plan', 'what is inside'], ['planweek', 'The plan and the week', 'seven days on top']]},
   open: {t: 'How a card opens', to: 'card', n: 3, v: [['flip', 'Flip', 'turns over'], ['unfold', 'Unfold', 'both visible'], ['lift', 'Lift', 'front flies off']]},
   grade: {t: 'How you answer', to: 'card', n: 3, v: [['two', 'Two keys', 'forgot, got it'], ['four', 'Four keys', 'like Anki'], ['swipe', 'Swipe', 'left or right']]},
   library: {t: 'Library', to: 'library', n: 3, v: [['tiles', 'Tiles'], ['tree', 'Tree', 'opens in place'], ['shelves', 'Shelves', 'all at once']]},
@@ -504,6 +520,8 @@ const LOOK = ['colours', 'night', 'font', 'words', 'corners', 'depth', 'cat', 'i
 const look = (s) => Object.fromEntries(LOOK.filter((k) => k !== 'night').map((k, i) => [k, s.split(' ')[i]]));
 /* colours font words corners depth cat icon today open grade library menu motion */
 const READY = [
+  {name: 'Your pick', why: 'What you sent on 22 December.', s: look('firuza mplusrounded book soft raised full emoji plan flip swipe tree bar lively')},
+  {name: 'Round two', why: 'Your pick with the band, book questions and your week.', s: look('firuza mplusrounded bookq soft raised band emoji planweek flip swipe tree bar lively')},
   {name: 'Milk & ink', why: 'Warm paper, round letters, keys you want to press.', s: look('milk mplusrounded same soft raised hint emoji button flip two tiles bar lively')},
   {name: 'Turquoise', why: 'GeoShafaq’s sister. The pile, and swiping.', s: look('firuza mplusrounded same soft raised full emoji pile flip swipe shelves bar lively')},
   {name: 'Dawn', why: 'Soft sky, floating menu, big round shapes.', s: look('dawn figtree same round soft full line pile lift swipe tiles pill lively')},
@@ -511,7 +529,7 @@ const READY = [
   {name: 'Garden', why: 'Flat, green, colour on every card.', s: look('moss bricolage same round flat full line button unfold two tiles pill lively')},
   {name: 'Black & paper', why: 'No colour but your categories. Black at night.', s: look('mono onest book soft flat full line plan lift four shelves bar calm')},
 ];
-const DEF = {screen: 'today', kind: 'word', night: 'no', ...READY[0].s};
+const DEF = {screen: 'today', kind: 'word', night: 'yes', ...READY[0].s};
 const S = {...DEF};
 const A = {};                                    // what happens inside the app
 function resetApp() {
@@ -553,8 +571,9 @@ const VIEWS = {
         <span class="sf under c2"></span><span class="sf under c4"></span><span class="sf under c3"></span>
         <span class="sf tint top c0">${chip(SESSION[0])}<span class="mid" style="align-items:center;text-align:center"><span class="hero w">articulate</span><span class="q">${SESSION[0].say}</span></span></span>
       </button><div class="grow"></div>${week()}`;
-    if (S.today === 'plan') return `
+    if (S.today === 'plan' || S.today === 'planweek') return `
       <div><div class="t1">Today’s plan</div><p class="q" style="margin-top:6px">${plural(DUE, 'card')}, about ${MIN} minutes</p></div>
+      ${S.today === 'planweek' ? week() : ''}
       <div class="plan">${PLAN.map((p) => `<div class="sf tint row c${p.c}">${icon(p.c)}<div class="x"><div class="t3">${p.name}</div><div class="q s">${p.sub}</div></div><span class="big num">${p.n}</span></div>`).join('')}
       <div class="sf tint row c1">${icon(1)}<div class="x"><div class="t3">One thought</div><div class="q s">To read again, no answer needed</div></div></div></div>
       <div class="grow"></div>${start}`;
@@ -585,7 +604,7 @@ const VIEWS = {
       back = `${chip(c)}<div class="mid"><div class="t2 w rep" style="font-size:26px">${c.word} <span class="q s" style="font-family:var(--font);letter-spacing:0;font-weight:500">${c.part}</span></div><p class="mean">${c.mean}</p><p class="box">${c.ex}</p><p class="t3">${c.uz}</p></div><p class="q s">${c.from}</p>`;
     } else if (c.kind === 'picture') {
       front = `<div class="mid">${demo}<div class="ask">${c.ask}</div></div><p class="q hint">Watch the bottom of the little screen.</p>`;
-      back = `${chip(c)}<div class="mid"><div class="hero w" style="font-size:40px">${c.word}</div><p class="mean">${c.mean}</p><p class="box">${c.ex}</p></div><p class="q s">${c.from}</p>`;
+      back = `${chip(c)}<div class="mid"><div class="hero w" style="font-size:40px">${c.word}</div><p class="mean">${c.mean}</p><div class="box"><p class="q s">In a prompt</p><p style="margin-top:2px">${c.use}</p></div></div><p class="q s">${c.from}</p>`;
     } else if (c.kind === 'say') {
       front = `<div class="ask" style="margin-top:6px">${c.ask}</div>${write('Write it in your own words')}`;
       const mine = A.text[A.i] ? esc(A.text[A.i]) : A.rec === A.i ? 'Your recording' : 'You said it in your head';
@@ -607,19 +626,20 @@ const VIEWS = {
     const cs = CATS.map((c, i) => ({...c, i, ks: kidsOf(c.id)}));
     const all = sum(Object.keys(SUBS), 'n');
     const top = `<div class="hd"><div><div class="t1">Library</div><p class="q" style="margin-top:4px">${all} cards</p></div>${ib('soon', 'search', 'Search')}</div>`;
+    const newCat = `<button class="newc" data-a="soon">${I('plus')}New category</button>`;
     const due = (n) => n ? `<span class="due num">${n} today</span>` : '';
     if (S.library === 'tree') return top + `<div class="tree">${cs.map((c) => `<div class="sf tint c${c.i} ${A.tree[c.id] ? 'o' : ''}"><button class="hd2" data-a="tree" data-v="${c.id}" aria-expanded="${!!A.tree[c.id]}">${icon(c.i)}<span class="x" style="flex:1"><span class="t3" style="display:block">${c.name}</span><span class="q s">${sum(c.ks, 'n')} cards</span></span>${due(sum(c.ks, 'due'))}${I('chevron-down').replace('class="i"', 'class="i chev"')}</button>
-      <div class="kids"><div${A.tree[c.id] ? '' : ' inert'}>${c.ks.map((k) => `<button class="kid" data-a="sub" data-v="${k}" data-c="${c.id}"><span style="flex:1">${SUBS[k].name}</span><span class="q s num">${SUBS[k].n}</span></button>`).join('')}</div></div></div>`).join('')}</div>`;
+      <div class="kids"><div${A.tree[c.id] ? '' : ' inert'}>${c.ks.map((k) => `<button class="kid" data-a="sub" data-v="${k}" data-c="${c.id}"><span style="flex:1">${SUBS[k].name}</span><span class="q s num">${SUBS[k].n}</span></button>`).join('')}</div></div></div>`).join('')}${newCat}</div>`;
     if (S.library === 'shelves') return top + cs.map((c) => `<div class="shelf"><button class="ti" data-a="cat" data-v="${c.id}">${icon(c.i)}<span class="t2" style="flex:1">${c.name}</span><span class="q s num">${sum(c.ks, 'n')}</span>${I('chevron-right')}</button>
-      <div class="rail">${c.ks.map((k) => `<button class="sf tint book c${c.i}" data-a="sub" data-v="${k}" data-c="${c.id}"><span class="t3">${SUBS[k].name}</span><span class="q s num">${plural(SUBS[k].n, 'card')}</span></button>`).join('')}</div></div>`).join('');
-    return top + `<div class="tiles">${cs.map((c) => `<button class="sf tint tile c${c.i}" data-a="cat" data-v="${c.id}"><span class="tp">${icon(c.i)}${due(sum(c.ks, 'due'))}</span><span><span class="t2" style="display:block">${c.name}</span><span class="q s num">${sum(c.ks, 'n')} cards</span></span></button>`).join('')}</div>`;
+      <div class="rail">${c.ks.map((k) => `<button class="sf tint book c${c.i}" data-a="sub" data-v="${k}" data-c="${c.id}"><span class="t3">${SUBS[k].name}</span><span class="q s num">${plural(SUBS[k].n, 'card')}</span></button>`).join('')}</div></div>`).join('') + newCat;
+    return top + `<div class="tiles">${cs.map((c) => `<button class="sf tint tile c${c.i}" data-a="cat" data-v="${c.id}"><span class="tp">${icon(c.i)}${due(sum(c.ks, 'due'))}</span><span><span class="t2" style="display:block">${c.name}</span><span class="q s num">${sum(c.ks, 'n')} cards</span></span></button>`).join('')}${newCat}</div>`;
   },
 
   /* ---------- Inbox ---------- */
   inbox() {
     const [c] = A.inbox, n = A.inbox.length;
     const deck = c ? `<div class="bin">${A.inbox.slice(1, 3).map((x, i) => `<div class="sf tint c${x.c} b${i + 1}"></div>`).reverse().join('')}
-      <div class="sf tint c${c.c} live">${chip(c)}<div class="t2" style="font-size:22px">${c.q}</div><p class="box" style="flex:1">${c.a}</p><p class="q s">${c.from}</p><span class="stamp l">Drop</span><span class="stamp r">Keep</span></div></div>
+      <div class="sf tint c${c.c} live">${chip(c)}<div class="t2 askq" style="font-size:22px">${c.q}</div><p class="box" style="flex:1">${c.a}</p><p class="q s">${c.from}</p><span class="stamp l">Drop</span><span class="stamp r">Keep</span></div></div>
       <div class="two" style="margin-top:8px"><button class="gk sf bad" data-a="drop">Drop</button><button class="gk sf good" data-a="keep">Keep</button></div>`
       : `<div class="sf pad"><div class="t2">All sorted</div><p class="q">${A.kept ? `${plural(A.kept, 'card')} went to your library.` : 'Nothing was kept.'} New ones land here when you tell Claude “make this a flashcard”.</p><button class="key quiet mini" data-a="refill">Bring the four back</button></div>`;
     return `<div><div class="t1">${n ? `${plural(n, 'new card')}` : 'Inbox'}</div>${n ? '<p class="q" style="margin-top:4px">Claude made these. Keep the good ones.</p>' : ''}</div>${deck}
@@ -720,7 +740,8 @@ function paint() {
   catColours(S.colours, night).forEach((x, i) => set({[`c${i}f`]: x.f, [`c${i}i`]: x.i, [`c${i}q`]: x.i2, [`c${i}d`]: x.d}));
   set(night ? {good: '#86DBA0', bad: '#FFA598', sh: 'rgba(0,0,0,.6)', sh2: 'rgba(0,0,0,.3)', lipto: '#000'} : {good: '#1C6E40', bad: '#AC3227', sh: `color-mix(in srgb,${p.cink} 42%,transparent)`, sh2: `color-mix(in srgb,${p.cink} 12%,transparent)`, lipto: p.cink});
   set({font: `'L ${S.font}'`, trk: f.trk, trk0: f.trk0});
-  const book = S.words === 'book';
+  const book = S.words !== 'same', bookq = S.words === 'bookq';
+  set({qfont: bookq ? "'L literata'" : 'var(--font)', qwt: bookq ? 650 : 800, qtrk: bookq ? '-.015em' : f.trk});
   set({wfont: book ? "'L literata'" : `'L ${S.font}'`, wwt: book ? 600 : S.font === 'literata' ? 650 : 800, wtrk: book ? '-.015em' : f.trk});
   for (const k in c) set({[k]: c[k] + 'px'});
   for (const k of ['night', 'depth', 'cat', 'icon', 'open', 'menu', 'motion']) el.dataset[k] = S[k];

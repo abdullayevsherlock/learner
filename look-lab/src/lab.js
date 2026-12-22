@@ -20,12 +20,12 @@ const OPT = {
   night: {t: 'Day or night', n: 2, v: [['no', 'Day'], ['yes', 'Night']]},
   colours: {t: 'Colours', n: 4, v: Object.keys(PALETTES).map((k) => [k, PALETTES[k].name])},
   font: {t: 'Letters', n: 2, v: Object.keys(FONTS).map((k) => [k, FONTS[k].name])},
-  words: {t: 'The word on a card', n: 2, v: [['same', 'Same letters'], ['book', 'Like in a book']]},
+  words: {t: 'Letters on a card', to: 'card', n: 3, v: [['same', 'Same'], ['book', 'Book', 'words, quotes'], ['bookq', 'Book', 'questions too']]},
   corners: {t: 'Corners', n: 4, v: [['round', 'Round'], ['soft', 'Soft'], ['medium', 'Medium'], ['sharp', 'Sharp']]},
   depth: {t: 'Depth', n: 4, v: [['flat', 'Flat'], ['soft', 'Shadow'], ['raised', 'Raised'], ['lines', 'Lines']]},
-  cat: {t: 'Category colours', n: 3, v: [['off', 'None'], ['hint', 'A little'], ['full', 'Whole card']]},
+  cat: {t: 'Category colours', n: 4, v: [['off', 'None'], ['hint', 'A little'], ['band', 'Band'], ['full', 'Whole card']]},
   icon: {t: 'Category pictures', n: 3, v: [['emoji', 'Emoji'], ['line', 'Icons'], ['letter', 'Letters']]},
-  today: {t: 'Today', to: 'today', n: 3, v: [['button', 'One button', 'and a thought'], ['pile', 'The pile', 'tap the top card'], ['plan', 'The plan', 'what is inside']]},
+  today: {t: 'Today', to: 'today', n: 2, v: [['button', 'One button', 'and a thought'], ['pile', 'The pile', 'tap the top card'], ['plan', 'The plan', 'what is inside'], ['planweek', 'The plan and the week', 'seven days on top']]},
   open: {t: 'How a card opens', to: 'card', n: 3, v: [['flip', 'Flip', 'turns over'], ['unfold', 'Unfold', 'both visible'], ['lift', 'Lift', 'front flies off']]},
   grade: {t: 'How you answer', to: 'card', n: 3, v: [['two', 'Two keys', 'forgot, got it'], ['four', 'Four keys', 'like Anki'], ['swipe', 'Swipe', 'left or right']]},
   library: {t: 'Library', to: 'library', n: 3, v: [['tiles', 'Tiles'], ['tree', 'Tree', 'opens in place'], ['shelves', 'Shelves', 'all at once']]},
@@ -36,6 +36,8 @@ const LOOK = ['colours', 'night', 'font', 'words', 'corners', 'depth', 'cat', 'i
 const look = (s) => Object.fromEntries(LOOK.filter((k) => k !== 'night').map((k, i) => [k, s.split(' ')[i]]));
 /* colours font words corners depth cat icon today open grade library menu motion */
 const READY = [
+  {name: 'Your pick', why: 'What you sent on 22 December.', s: look('firuza mplusrounded book soft raised full emoji plan flip swipe tree bar lively')},
+  {name: 'Round two', why: 'Your pick with the band, book questions and your week.', s: look('firuza mplusrounded bookq soft raised band emoji planweek flip swipe tree bar lively')},
   {name: 'Milk & ink', why: 'Warm paper, round letters, keys you want to press.', s: look('milk mplusrounded same soft raised hint emoji button flip two tiles bar lively')},
   {name: 'Turquoise', why: 'GeoShafaq’s sister. The pile, and swiping.', s: look('firuza mplusrounded same soft raised full emoji pile flip swipe shelves bar lively')},
   {name: 'Dawn', why: 'Soft sky, floating menu, big round shapes.', s: look('dawn figtree same round soft full line pile lift swipe tiles pill lively')},
@@ -43,7 +45,7 @@ const READY = [
   {name: 'Garden', why: 'Flat, green, colour on every card.', s: look('moss bricolage same round flat full line button unfold two tiles pill lively')},
   {name: 'Black & paper', why: 'No colour but your categories. Black at night.', s: look('mono onest book soft flat full line plan lift four shelves bar calm')},
 ];
-const DEF = {screen: 'today', kind: 'word', night: 'no', ...READY[0].s};
+const DEF = {screen: 'today', kind: 'word', night: 'yes', ...READY[0].s};
 const S = {...DEF};
 const A = {};                                    // what happens inside the app
 function resetApp() {
@@ -85,8 +87,9 @@ const VIEWS = {
         <span class="sf under c2"></span><span class="sf under c4"></span><span class="sf under c3"></span>
         <span class="sf tint top c0">${chip(SESSION[0])}<span class="mid" style="align-items:center;text-align:center"><span class="hero w">articulate</span><span class="q">${SESSION[0].say}</span></span></span>
       </button><div class="grow"></div>${week()}`;
-    if (S.today === 'plan') return `
+    if (S.today === 'plan' || S.today === 'planweek') return `
       <div><div class="t1">Today’s plan</div><p class="q" style="margin-top:6px">${plural(DUE, 'card')}, about ${MIN} minutes</p></div>
+      ${S.today === 'planweek' ? week() : ''}
       <div class="plan">${PLAN.map((p) => `<div class="sf tint row c${p.c}">${icon(p.c)}<div class="x"><div class="t3">${p.name}</div><div class="q s">${p.sub}</div></div><span class="big num">${p.n}</span></div>`).join('')}
       <div class="sf tint row c1">${icon(1)}<div class="x"><div class="t3">One thought</div><div class="q s">To read again, no answer needed</div></div></div></div>
       <div class="grow"></div>${start}`;
@@ -117,7 +120,7 @@ const VIEWS = {
       back = `${chip(c)}<div class="mid"><div class="t2 w rep" style="font-size:26px">${c.word} <span class="q s" style="font-family:var(--font);letter-spacing:0;font-weight:500">${c.part}</span></div><p class="mean">${c.mean}</p><p class="box">${c.ex}</p><p class="t3">${c.uz}</p></div><p class="q s">${c.from}</p>`;
     } else if (c.kind === 'picture') {
       front = `<div class="mid">${demo}<div class="ask">${c.ask}</div></div><p class="q hint">Watch the bottom of the little screen.</p>`;
-      back = `${chip(c)}<div class="mid"><div class="hero w" style="font-size:40px">${c.word}</div><p class="mean">${c.mean}</p><p class="box">${c.ex}</p></div><p class="q s">${c.from}</p>`;
+      back = `${chip(c)}<div class="mid"><div class="hero w" style="font-size:40px">${c.word}</div><p class="mean">${c.mean}</p><div class="box"><p class="q s">In a prompt</p><p style="margin-top:2px">${c.use}</p></div></div><p class="q s">${c.from}</p>`;
     } else if (c.kind === 'say') {
       front = `<div class="ask" style="margin-top:6px">${c.ask}</div>${write('Write it in your own words')}`;
       const mine = A.text[A.i] ? esc(A.text[A.i]) : A.rec === A.i ? 'Your recording' : 'You said it in your head';
@@ -139,19 +142,20 @@ const VIEWS = {
     const cs = CATS.map((c, i) => ({...c, i, ks: kidsOf(c.id)}));
     const all = sum(Object.keys(SUBS), 'n');
     const top = `<div class="hd"><div><div class="t1">Library</div><p class="q" style="margin-top:4px">${all} cards</p></div>${ib('soon', 'search', 'Search')}</div>`;
+    const newCat = `<button class="newc" data-a="soon">${I('plus')}New category</button>`;
     const due = (n) => n ? `<span class="due num">${n} today</span>` : '';
     if (S.library === 'tree') return top + `<div class="tree">${cs.map((c) => `<div class="sf tint c${c.i} ${A.tree[c.id] ? 'o' : ''}"><button class="hd2" data-a="tree" data-v="${c.id}" aria-expanded="${!!A.tree[c.id]}">${icon(c.i)}<span class="x" style="flex:1"><span class="t3" style="display:block">${c.name}</span><span class="q s">${sum(c.ks, 'n')} cards</span></span>${due(sum(c.ks, 'due'))}${I('chevron-down').replace('class="i"', 'class="i chev"')}</button>
-      <div class="kids"><div${A.tree[c.id] ? '' : ' inert'}>${c.ks.map((k) => `<button class="kid" data-a="sub" data-v="${k}" data-c="${c.id}"><span style="flex:1">${SUBS[k].name}</span><span class="q s num">${SUBS[k].n}</span></button>`).join('')}</div></div></div>`).join('')}</div>`;
+      <div class="kids"><div${A.tree[c.id] ? '' : ' inert'}>${c.ks.map((k) => `<button class="kid" data-a="sub" data-v="${k}" data-c="${c.id}"><span style="flex:1">${SUBS[k].name}</span><span class="q s num">${SUBS[k].n}</span></button>`).join('')}</div></div></div>`).join('')}${newCat}</div>`;
     if (S.library === 'shelves') return top + cs.map((c) => `<div class="shelf"><button class="ti" data-a="cat" data-v="${c.id}">${icon(c.i)}<span class="t2" style="flex:1">${c.name}</span><span class="q s num">${sum(c.ks, 'n')}</span>${I('chevron-right')}</button>
-      <div class="rail">${c.ks.map((k) => `<button class="sf tint book c${c.i}" data-a="sub" data-v="${k}" data-c="${c.id}"><span class="t3">${SUBS[k].name}</span><span class="q s num">${plural(SUBS[k].n, 'card')}</span></button>`).join('')}</div></div>`).join('');
-    return top + `<div class="tiles">${cs.map((c) => `<button class="sf tint tile c${c.i}" data-a="cat" data-v="${c.id}"><span class="tp">${icon(c.i)}${due(sum(c.ks, 'due'))}</span><span><span class="t2" style="display:block">${c.name}</span><span class="q s num">${sum(c.ks, 'n')} cards</span></span></button>`).join('')}</div>`;
+      <div class="rail">${c.ks.map((k) => `<button class="sf tint book c${c.i}" data-a="sub" data-v="${k}" data-c="${c.id}"><span class="t3">${SUBS[k].name}</span><span class="q s num">${plural(SUBS[k].n, 'card')}</span></button>`).join('')}</div></div>`).join('') + newCat;
+    return top + `<div class="tiles">${cs.map((c) => `<button class="sf tint tile c${c.i}" data-a="cat" data-v="${c.id}"><span class="tp">${icon(c.i)}${due(sum(c.ks, 'due'))}</span><span><span class="t2" style="display:block">${c.name}</span><span class="q s num">${sum(c.ks, 'n')} cards</span></span></button>`).join('')}${newCat}</div>`;
   },
 
   /* ---------- Inbox ---------- */
   inbox() {
     const [c] = A.inbox, n = A.inbox.length;
     const deck = c ? `<div class="bin">${A.inbox.slice(1, 3).map((x, i) => `<div class="sf tint c${x.c} b${i + 1}"></div>`).reverse().join('')}
-      <div class="sf tint c${c.c} live">${chip(c)}<div class="t2" style="font-size:22px">${c.q}</div><p class="box" style="flex:1">${c.a}</p><p class="q s">${c.from}</p><span class="stamp l">Drop</span><span class="stamp r">Keep</span></div></div>
+      <div class="sf tint c${c.c} live">${chip(c)}<div class="t2 askq" style="font-size:22px">${c.q}</div><p class="box" style="flex:1">${c.a}</p><p class="q s">${c.from}</p><span class="stamp l">Drop</span><span class="stamp r">Keep</span></div></div>
       <div class="two" style="margin-top:8px"><button class="gk sf bad" data-a="drop">Drop</button><button class="gk sf good" data-a="keep">Keep</button></div>`
       : `<div class="sf pad"><div class="t2">All sorted</div><p class="q">${A.kept ? `${plural(A.kept, 'card')} went to your library.` : 'Nothing was kept.'} New ones land here when you tell Claude “make this a flashcard”.</p><button class="key quiet mini" data-a="refill">Bring the four back</button></div>`;
     return `<div><div class="t1">${n ? `${plural(n, 'new card')}` : 'Inbox'}</div>${n ? '<p class="q" style="margin-top:4px">Claude made these. Keep the good ones.</p>' : ''}</div>${deck}
@@ -252,7 +256,8 @@ function paint() {
   catColours(S.colours, night).forEach((x, i) => set({[`c${i}f`]: x.f, [`c${i}i`]: x.i, [`c${i}q`]: x.i2, [`c${i}d`]: x.d}));
   set(night ? {good: '#86DBA0', bad: '#FFA598', sh: 'rgba(0,0,0,.6)', sh2: 'rgba(0,0,0,.3)', lipto: '#000'} : {good: '#1C6E40', bad: '#AC3227', sh: `color-mix(in srgb,${p.cink} 42%,transparent)`, sh2: `color-mix(in srgb,${p.cink} 12%,transparent)`, lipto: p.cink});
   set({font: `'L ${S.font}'`, trk: f.trk, trk0: f.trk0});
-  const book = S.words === 'book';
+  const book = S.words !== 'same', bookq = S.words === 'bookq';
+  set({qfont: bookq ? "'L literata'" : 'var(--font)', qwt: bookq ? 650 : 800, qtrk: bookq ? '-.015em' : f.trk});
   set({wfont: book ? "'L literata'" : `'L ${S.font}'`, wwt: book ? 600 : S.font === 'literata' ? 650 : 800, wtrk: book ? '-.015em' : f.trk});
   for (const k in c) set({[k]: c[k] + 'px'});
   for (const k of ['night', 'depth', 'cat', 'icon', 'open', 'menu', 'motion']) el.dataset[k] = S[k];

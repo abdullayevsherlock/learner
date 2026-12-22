@@ -28,7 +28,8 @@ const PALETTES = {
     day:   {bgs: ['#EFEFEB', '#EFEFEB'], ink: '#141414', ink2: '#565653', card: '#FCFCFA', card2: '#E8E8E3', cink: '#141414', cink2: '#5A5A57', acc: '#1A1A1A', accink: '#FAFAF8', lip: '#6E6E69', acct: '#1A1A1A'},
     night: {bgs: ['#000000', '#000000'], ink: '#F4F4F1', ink2: '#A3A3A0', card: '#171717', card2: '#282828', cink: '#F4F4F1', cink2: '#B0B0AD', acc: '#F4F4F1', accink: '#111111', lip: '#8E8E8A', acct: '#F4F4F1'}},
 };
-const HUES = [255, 45, 152, 335, 92, 200];   // English, Books, Backend, Frontend, Big tech, Growth
+const HUES = [255, 42, 153, 348, 300, 200];   // English, Books, Backend, Design, Big tech, one spare
+const NIGHT_L = [.475, .495, .47, .485, .48, .47];   // at night: bright enough to stay clean, dark enough for white words
 
 /* oklch → hex, pulling the chroma in until it fits sRGB */
 function oklch(L, C, H) {
@@ -44,8 +45,8 @@ function oklch(L, C, H) {
 /* f = the fill, i = words on it, i2 = quieter words, d = a small strong mark */
 function catColours(pal, night) {
   const k = PALETTES[pal].chroma;
-  return HUES.map((h) => night
-    ? {f: oklch(.385, .072 * k, h), i: oklch(.955, .022 * k, h), i2: oklch(.845, .045 * k, h), d: oklch(.77, .12 * k, h)}
+  return HUES.map((h, n) => night
+    ? {f: oklch(NIGHT_L[n], .118 * k, h), i: oklch(.97, .015 * k, h), i2: oklch(.9, .035 * k, h), d: oklch(.77, .12 * k, h)}
     : {f: oklch(.875, .072 * k, h), i: oklch(.275, .06 * k, h), i2: oklch(.42, .065 * k, h), d: oklch(.58, .14 * k, h)});
 }
 if (typeof module !== 'undefined') module.exports = {PALETTES, HUES, oklch, catColours};

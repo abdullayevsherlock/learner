@@ -2,8 +2,9 @@
 
 The owner's own flashcards app, **for Android first**, developed on the MacBook. The idea is in
 `../_abdullayevsh_claude/3y-project-ideas/flashcards.md`. No code yet as of 2026-12-22, and the
-stack is not decided. **The design comes first**: the owner chooses it before the app is built.
-They choose it in the look lab, [look-lab/](look-lab/README.md): open `look-lab/index.html` in a browser.
+stack is not decided. **The design came first**, before any app code.
+They chose it in the look lab on 2026-12-22; the final look is in [look-lab/README.md](look-lab/README.md)
+(open `look-lab/index.html` in a browser to see it).
 
 This repo is **public** on GitHub: no secrets or personal details in committed files.
 

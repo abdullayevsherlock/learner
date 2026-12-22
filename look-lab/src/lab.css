@@ -97,6 +97,20 @@ body.ph.sheet #fab{display:none}
 [data-cat=off] .ic{background:var(--card2);color:var(--cink)}
 [data-cat=full] .tint .ic{background:color-mix(in srgb,var(--fi) 13%,var(--f))}
 
+/* band: the card keeps the ground's colour, the category is a strong band on it */
+[data-cat=band] .tint{overflow:hidden}
+[data-cat=band] .tint .chip,[data-cat=band] .tile .tp{background:var(--f);color:var(--fi)}
+[data-cat=band] .tint .chip{margin:-20px -22px 0!important;padding:13px 22px!important}
+[data-cat=band] .quote .chip{margin:-20px -24px 0!important;padding:13px 24px!important}
+[data-cat=band] .pile .top .chip{margin:-22px -22px 0!important}
+[data-cat=band] .tile .tp{margin:-16px -16px 0!important;padding:11px 14px!important;width:calc(100% + 32px);align-items:center}
+[data-cat=band] .tint :is(.chip,.tp) .ic,[data-cat=band] .tp .due{background:color-mix(in srgb,var(--fi) 14%,var(--f));color:var(--fi)}
+[data-cat=band] .plan .row>.ic{align-self:stretch;height:auto;width:64px;margin:-13px 2px -13px -13px!important;border-radius:0}
+[data-cat=band] .tree .hd2>.ic{align-self:stretch;height:auto;width:64px;margin:-12px 1px -12px -12px!important;border-radius:0}
+[data-cat=band] .book{padding-top:26px!important}
+[data-cat=band] .book::before{content:'';position:absolute;left:0;right:0;top:0;height:13px;background:var(--f)}
+[data-cat=band][data-depth=lines] .tint::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cink) 62%,var(--sf))}
+
 /* keys */
 .key{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;padding:0 20px!important;border-radius:var(--rk);background:var(--acc)!important;color:var(--accink);font-size:18px;font-weight:800!important;letter-spacing:calc(var(--trk) * .4)!important;text-align:center!important;transition:transform .14s var(--out),box-shadow .14s var(--out)}
 [data-depth=soft] .key{box-shadow:0 12px 22px -12px var(--acc)}
@@ -181,8 +195,8 @@ body.ph.sheet #fab{display:none}
 .chip .ic{--z:34px}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .hero{font-size:46px;line-height:1.06;overflow-wrap:anywhere}
-.ask{font-size:27px;line-height:1.24;font-weight:800;letter-spacing:var(--trk);text-wrap:balance}
-.ask.w{font-weight:var(--wwt);letter-spacing:var(--wtrk)}
+.ask{font-size:27px;line-height:1.24;text-wrap:balance}
+.ask,.askq{font-family:var(--qfont),system-ui,serif;font-weight:var(--qwt);letter-spacing:var(--qtrk)}
 .say{display:flex;align-items:center;gap:12px}
 .mean{font-size:20px;line-height:1.4}
 .box{background:var(--card2);border-radius:calc(var(--r) * .55);padding:14px 16px!important}
@@ -222,7 +236,7 @@ body.ph.sheet #fab{display:none}
 [data-open=unfold] .open:not(.one) .front{flex-grow:0!important}
 [data-open=unfold] .open:not(.one) .back{flex-grow:1!important;opacity:1;margin-top:10px;padding:20px 22px!important}
 [data-open=unfold] .open .front .write,[data-open=unfold] .open .front .hint{display:none}
-[data-open=unfold] .open .front .hero{font-size:34px}[data-open=unfold] .open .front .ask{font-size:20px}[data-open=unfold] .open .front .demo{height:120px}
+[data-open=unfold] .open .front .hero{font-size:34px}[data-open=unfold] .open .front .ask{font-size:20px}[data-open=unfold] .open .front .demo{height:92px}[data-open=unfold] .open .back .mid{gap:10px}[data-open=unfold] .open .back .hero{font-size:32px!important}
 [data-open=unfold] .open .back .rep{display:none}
 .hold:not(.open) .back{pointer-events:none}.open .front{pointer-events:none}
 /* the picture card: a little screen where the thing happens */
@@ -254,6 +268,7 @@ body.ph.sheet #fab{display:none}
 .kids>div{overflow:hidden;min-height:0}
 .kid{display:flex!important;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 16px 0 70px!important;border-top:1px solid color-mix(in srgb,var(--cink) 10%,transparent)!important;font-weight:600!important}
 .kids>div[inert]{visibility:hidden}
+.newc{display:flex!important;align-items:center;justify-content:center;gap:9px;min-height:60px;width:100%;border-radius:var(--r);font-weight:700!important;color:var(--ink2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 26%,transparent)}
 .shelf{display:flex;flex-direction:column;gap:10px}
 .shelf .ti{display:flex!important;align-items:center;gap:11px;width:100%;min-height:44px}
 .shelf .ti .ic{--z:36px}

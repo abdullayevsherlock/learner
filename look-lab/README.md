@@ -9,8 +9,17 @@ Open `index.html` in a browser: options on the left, the app on the right. It wo
 - Colours are in `src/palettes.js`; `node check.cjs` checks that every text is readable on its ground.
 - Fonts (SIL Open Font License) and icons (Lucide, ISC) are built in. All can be used in the real app.
 
-## The owner's pick so far (2026-12-22)
+## Categories (the owner, 2026-12-22)
 
-"The closest thing I can come with", so not final yet:
+- **Design, not Frontend.** The goal is design words (components, styles, screens and flows) to
+  write better prompts and know the options for future apps, not to learn frontend code. So a
+  Design card shows how to use the word **in a prompt**.
+- **No "Growth" category.** Maybe a Mnemonics one later. The app must make adding a category easy.
 
-`Learner look: colours=firuza · night=yes · font=mplusrounded · words=book · corners=soft · depth=raised · cat=full · icon=emoji · today=plan · open=flip · grade=swipe · library=tree · menu=bar · motion=lively`
+## The final look (the owner's pick, 2026-12-22)
+
+`Learner look: colours=firuza · night=yes · font=mplusrounded · words=bookq · corners=soft · depth=raised · cat=band · icon=emoji · today=planweek · open=flip · grade=swipe · library=tree · menu=bar · motion=lively`
+
+Build the app to match this. It is "Round two" under "Start from" in the lab. They picked it looking
+at the night side; the colour set has a day side too. Their first pick, "Your pick" in the lab, was the
+same but with `words=book · cat=full · today=plan`.
