@@ -1,9 +1,9 @@
 # learner
 
-The owner's own project. New and empty as of 2026-12-22: what it does and its stack are not
-written down yet. It may be the flashcards app described in
-`../_abdullayevsh_claude/3y-project-ideas/flashcards.md` **(a guess: ask the owner before
-building on it)**. Once it is clear, replace this paragraph.
+The owner's own flashcards app, **for Android first**, developed on the MacBook. The idea is in
+`../_abdullayevsh_claude/3y-project-ideas/flashcards.md`. No code yet as of 2026-12-22, and the
+stack is not decided. **The design comes first**: the owner chooses it before the app is built.
+They choose it in the look lab, [look-lab/](look-lab/README.md): open `look-lab/index.html` in a browser.
 
 This repo is **public** on GitHub: no secrets or personal details in committed files.
 
