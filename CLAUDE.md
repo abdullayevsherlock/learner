@@ -1,10 +1,19 @@
 # learner
 
 The owner's own flashcards app, **for Android first**, developed on the MacBook. The idea is in
-`../_abdullayevsh_claude/3y-project-ideas/flashcards.md`. No code yet as of 2026-12-22, and the
-stack is not decided. **The design came first**, before any app code.
-They chose it in the look lab on 2026-12-22; the final look is in [look-lab/README.md](look-lab/README.md)
-(open `look-lab/index.html` in a browser to see it).
+`../_abdullayevsh_claude/3y-project-ideas/flashcards.md`.
+
+| Folder | What |
+|---|---|
+| [app/](app/README.md) | the app, in **Flutter**. Its README says what is built, what comes next and how to run it |
+| [look-lab/](look-lab/README.md) | where the owner chose the design (2026-12-22), before any app code. The app follows its final look |
+
+The backend is another repo, `m-sync-api`, one for all the owner's apps. Only notes so far, and a
+draft contract for this app: `../_abdullayevsh_claude/3y-project-ideas/m-sync-api.md`.
+
+**Do not wait for the owner's phone.** They use it all day and can't leave it on a cable. Check
+everything on the test phone (`app/tool/test-phone.sh`), then show the result: screenshots, and the
+APK when it is worth installing. They want to give a prompt and see the result.
 
 This repo is **public** on GitHub: no secrets or personal details in committed files.
 
