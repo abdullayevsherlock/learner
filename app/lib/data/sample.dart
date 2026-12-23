@@ -5,28 +5,30 @@ import 'models.dart';
 
 const english = Category(id: 'english', name: 'English', emoji: '💬', colour: 0);
 const books = Category(id: 'books', name: 'Books', emoji: '📖', colour: 1);
-const backend = Category(id: 'backend', name: 'Backend', emoji: '⚙️', colour: 2);
+const swe = Category(id: 'swe', name: 'SWE', emoji: '💻', colour: 2);
 const design = Category(id: 'design', name: 'Design', emoji: '🎨', colour: 3);
-const bigTech = Category(id: 'bigtech', name: 'Big tech', emoji: '🏙️', colour: 4);
 
-const sampleCategories = [english, books, backend, design, bigTech];
+const sampleCategories = [english, books, swe, design];
 
 const _words = Sub(id: 'words', name: 'New words', parents: [english]);
 const _phrases = Sub(id: 'phrases', name: 'Phrases', parents: [english]);
 const _better = Sub(id: 'better', name: 'Say it better', parents: [english]);
 const _quotes = Sub(id: 'quotes', name: 'Quotes', parents: [books]);
 const _summaries = Sub(id: 'summaries', name: 'Summaries', parents: [books]);
-const _apis = Sub(id: 'apis', name: 'APIs', parents: [backend]);
-const _databases = Sub(id: 'databases', name: 'Databases', parents: [backend]);
-const _systems = Sub(id: 'systems', name: 'System design', parents: [backend, bigTech]);
-const _go = Sub(id: 'go', name: 'Go', parents: [backend]);
+const _apis = Sub(id: 'apis', name: 'APIs', parents: [swe]);
+const _databases = Sub(id: 'databases', name: 'Databases', parents: [swe]);
+const _systems = Sub(id: 'systems', name: 'System design', parents: [swe]);
+const _go = Sub(id: 'go', name: 'Go', parents: [swe]);
+const _network = Sub(id: 'network', name: 'Network', parents: [swe]);
+const _git = Sub(id: 'git', name: 'Git', parents: [swe]);
+const _shortcuts = Sub(id: 'shortcuts', name: 'Tools and shortcuts', parents: [swe]);
+const _bigTech = Sub(id: 'bigtech', name: 'Big tech', parents: [swe]);
 const _components = Sub(id: 'components', name: 'Component names', parents: [design]);
 const _designWords = Sub(id: 'designwords', name: 'Design words', parents: [design]);
-const _howBuilt = Sub(id: 'howbuilt', name: 'How they build', parents: [bigTech]);
 
 const sampleSubs = [
-  _words, _phrases, _better, _quotes, _summaries, _apis, //
-  _databases, _systems, _go, _components, _designWords, _howBuilt,
+  _words, _phrases, _better, _quotes, _summaries, //
+  _apis, _databases, _systems, _go, _network, _git, _shortcuts, _bigTech, _components, _designWords,
 ];
 
 /// The six days before today: done or not.
@@ -56,7 +58,7 @@ const sampleCards = [
     uzbek: 'ochiq, rostgo‘y', from: 'Sample card',
   ),
   Flashcard(
-    id: 'flags', sub: _howBuilt, kind: Kind.question, title: 'Feature flags', ask: 'How can a team release code that nobody sees yet?',
+    id: 'flags', sub: _bigTech, kind: Kind.question, title: 'Feature flags', ask: 'How can a team release code that nobody sees yet?',
     answer: 'With feature flags. The code ships turned off, then opens for 1% of people, then for everyone. If something breaks, they turn it off without a new release.',
     from: 'Sample card',
   ),
@@ -76,6 +78,10 @@ const sampleCards = [
     exampleLabel: 'In a prompt', example: 'While the list loads, show a *skeleton screen*, not a spinner.', from: 'Sample card',
   ),
   Flashcard(
+    id: 'softreset', sub: _git, kind: Kind.question, title: 'Soft reset', ask: 'How do you undo the last commit, but keep the changes?',
+    answer: 'The commit goes away and its changes stay staged, ready to commit again.', code: 'git reset --soft HEAD~1', from: 'Sample card',
+  ),
+  Flashcard(
     id: '429', sub: _apis, kind: Kind.question, title: 'Status 429', ask: 'What does the status code 429 mean?',
     answer: 'Too many requests. Wait, then try again. The Retry-After header can say how long.', from: 'Sample card',
   ),
@@ -88,6 +94,18 @@ const sampleCards = [
     id: 'wal', sub: _databases, kind: Kind.say, title: 'Write-ahead log', ask: 'Why does a database write every change twice?',
     answer: 'The change goes to a log first, then to the tables. After a crash the database replays the log, so nothing that was saved is lost.',
     points: ['The log comes first', 'It is replayed after a crash', 'Saved means safe'], from: 'Sample card',
+  ),
+  Flashcard(
+    id: 'openfile', sub: _shortcuts, kind: Kind.question, title: 'Quick open', ask: 'In VS Code, how do you open any file by its name?',
+    answer: 'Type a few letters of the name, then Enter. Add a colon and a number to land on that line.', code: 'Cmd + P', from: 'Sample card',
+  ),
+  Flashcard(
+    id: 'dns', sub: _network, kind: Kind.question, title: 'DNS', ask: 'What happens first when you open a site by its name?',
+    answer: 'DNS turns the name into an IP address. The answer is kept for a while, so the next visit is faster.', from: 'Sample card',
+  ),
+  Flashcard(
+    id: 'reopentab', sub: _shortcuts, kind: Kind.question, title: 'Reopen a tab', ask: 'You closed a Chrome tab by mistake. How do you get it back?',
+    answer: 'Press it again for the tab you closed before that.', code: 'Cmd + Shift + T', from: 'Sample card',
   ),
   Flashcard(
     id: 'risk', sub: _better, kind: Kind.question, title: 'I’d suggest', ask: 'Say it better: “I think we should wait.”',

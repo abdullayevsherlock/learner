@@ -133,6 +133,9 @@ class Letters {
   static const count = TextStyle(fontSize: 22, height: 1.2, fontWeight: FontWeight.w800, letterSpacing: -.26, fontFeatures: [FontFeature.tabularFigures()]);
   static const key = TextStyle(fontSize: 18, height: 1.2, fontWeight: FontWeight.w800);
 
+  /// A command or a shortcut.
+  static const code = TextStyle(fontFamily: 'monospace', fontSize: 17, height: 1.4, fontWeight: FontWeight.w700);
+
   /// A word or a quote.
   static TextStyle word(double size, {double height = 1.06}) =>
       TextStyle(fontFamily: book, fontSize: size, height: height, fontWeight: FontWeight.w600, letterSpacing: size * -.015);

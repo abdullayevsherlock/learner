@@ -44,6 +44,7 @@ class Flashcard {
     this.sound,
     this.part,
     this.uzbek,
+    this.code,
     this.points = const [],
     this.demo,
     this.from,
@@ -60,6 +61,7 @@ class Flashcard {
   final String? sound; // how to say it
   final String? part; // verb, noun…
   final String? uzbek;
+  final String? code; // a command or a shortcut
   final List<String> points; // what a good answer says
   final Demo? demo;
   final String? from; // where the card came from, or who said the quote

@@ -5,9 +5,11 @@ import 'sample.dart';
 
 /// All the cards, and what was reviewed today. Nothing is saved yet: closing the app starts over.
 class Deck extends ChangeNotifier {
-  final List<Category> categories = sampleCategories;
-  final List<Sub> subs = sampleSubs;
-  final List<Flashcard> cards = sampleCards;
+  Deck({this.categories = sampleCategories, this.subs = sampleSubs, this.cards = sampleCards});
+
+  final List<Category> categories;
+  final List<Sub> subs;
+  final List<Flashcard> cards;
   final List<bool> lastSixDays = sampleWeek;
 
   final Set<String> _done = {}; // remembered or read today

@@ -1,0 +1,19 @@
+
+
+cmd+P: in vscode
+
+
+`open` cmd in macos terminal
+
+
+learn with 4000 essential words book
+
+---
+
+One thing I want to learn about vscode&git: You know when you do changes in your project and got to git-extesion part in the you open files, it shows you (2 tabs) side by sde green-red comaresion of code changes,
+I want such thing for commited changes, I mean I want to learn How to see changes files and opening them and seeing what exactly changed side by side
+Just let you know I like side by side comparision more then res-green (old&new)lines of code mixed up in one tab, that is not easy to read and undertand
+
+---
+
+

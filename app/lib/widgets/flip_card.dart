@@ -6,125 +6,146 @@ import 'package:flutter/services.dart';
 import '../data/models.dart';
 import '../look.dart';
 
-/// A card that turns over, and flies away when it is answered.
-/// Drag it left for "forgot" and right for "got it"; a short drag springs back.
+/// Which ways a card can be thrown now.
+enum Throws { none, up, upAndDown }
+
+/// A card that turns over as often as you like, and flies away when it is answered:
+/// up for "got it", down for "forgot". A short drag springs back.
 class FlipCard extends StatefulWidget {
-  const FlipCard({super.key, required this.front, this.back, required this.open, required this.canSwipe, required this.onGone});
+  const FlipCard({
+    super.key,
+    required this.front,
+    this.back,
+    this.turned = false,
+    this.arrives = false,
+    this.throws = Throws.none,
+    this.onTap,
+    this.onGone,
+  });
   final Widget front;
   final Widget? back;
-  final bool open;
-  final bool canSwipe;
-  final ValueChanged<Grade> onGone; // called when the card has left the screen
+  final bool turned; // the back is up
+  final bool arrives; // comes in with a small move
+  final Throws throws;
+  final VoidCallback? onTap;
+  final ValueChanged<Grade>? onGone; // called when the card has left the screen
 
   @override
   State<FlipCard> createState() => FlipCardState();
 }
 
 class FlipCardState extends State<FlipCard> with TickerProviderStateMixin {
-  static const _enough = 100.0; // how far a drag has to go to count
-  static const _fast = 900.0; // or how fast
+  static const _enough = 80.0; // how far a drag has to go to count
+  static const _fast = 500.0; // or how fast: a flick of the thumb
 
-  late final _enter = AnimationController(vsync: this, duration: Move.enter)..forward();
-  late final _flip = AnimationController(vsync: this, duration: Move.flip);
+  late final _enter = AnimationController(vsync: this, duration: Move.enter, value: widget.arrives ? 0 : 1);
+  late final _flip = AnimationController(vsync: this, duration: Move.flip, value: widget.turned ? 1 : 0);
   late final _back = AnimationController(vsync: this, duration: const Duration(milliseconds: 350));
   late final _leave = AnimationController(vsync: this, duration: Move.leave);
+  late final _turn = CurvedAnimation(parent: _flip, curve: Move.out, reverseCurve: Move.out.flipped);
 
-  double _dx = 0, _from = 0;
+  double _dy = 0, _from = 0;
   Grade? _leaving;
 
   @override
   void initState() {
     super.initState();
-    _back.addListener(() => setState(() => _dx = _from * (1 - Move.spring.transform(_back.value))));
+    if (widget.arrives) _enter.forward();
+    _back.addListener(() => setState(() => _dy = _from * (1 - Move.spring.transform(_back.value))));
   }
 
   @override
   void didUpdateWidget(FlipCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.open && !oldWidget.open) _flip.forward();
+    if (widget.turned != oldWidget.turned) widget.turned ? _flip.forward() : _flip.reverse();
   }
 
   @override
   void dispose() {
+    _turn.dispose();
     for (final c in [_enter, _flip, _back, _leave]) {
       c.dispose();
     }
     super.dispose();
   }
 
-  /// Sends the card away: left, right, or up for a thought.
+  /// Sends the card away.
   Future<void> leave(Grade grade) async {
     if (_leaving != null) return;
     _back.stop();
     setState(() => _leaving = grade);
     HapticFeedback.lightImpact();
     await _leave.forward().orCancel.catchError((_) {});
-    if (mounted) widget.onGone(grade);
+    if (mounted) widget.onGone?.call(grade);
   }
 
-  void _drag(DragUpdateDetails d) {
+  void _drag(double by) {
     if (_leaving != null) return;
     _back.stop();
-    final was = _dx.abs() > _enough;
-    setState(() => _dx += d.delta.dx);
-    if (_dx.abs() > _enough && !was) HapticFeedback.selectionClick();
+    final before = _dy.abs() > _enough;
+    // A thought can't be forgotten, so it hardly moves down.
+    setState(() => _dy += widget.throws == Throws.up && _dy + by > 0 ? by * .25 : by);
+    if (_dy.abs() > _enough && !before) HapticFeedback.selectionClick();
   }
 
-  void _drop(DragEndDetails d) {
+  void _drop(double speed) {
     if (_leaving != null) return;
-    final speed = d.velocity.pixelsPerSecond.dx;
-    final thrown = speed.abs() > _fast && speed.sign == _dx.sign && _dx.abs() > 24;
-    if (_dx.abs() > _enough || thrown) {
-      leave(_dx < 0 ? Grade.forgot : Grade.good);
+    final flicked = speed.abs() > _fast && speed.sign == _dy.sign && _dy.abs() > 12;
+    final far = _dy.abs() > _enough;
+    if ((far || flicked) && (_dy < 0 || widget.throws == Throws.upAndDown)) {
+      leave(widget.throws == Throws.up ? Grade.seen : (_dy < 0 ? Grade.good : Grade.forgot));
     } else {
       _springBack();
     }
   }
 
   void _springBack() {
-    _from = _dx;
+    _from = _dy;
     _back.forward(from: 0);
   }
 
+  /// A card with much on it scrolls first; pulling on past its end moves the card.
+  bool _scrolled(ScrollNotification n) {
+    if (widget.throws == Throws.none || n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    if (n is OverscrollNotification && n.dragDetails != null) _drag(-n.overscroll);
+    if (n is ScrollEndNotification && _dy != 0) _drop(n.dragDetails?.velocity.pixelsPerSecond.dy ?? 0);
+    return false;
+  }
+
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => GestureDetector(
-      onHorizontalDragUpdate: widget.canSwipe ? _drag : null,
-      onHorizontalDragEnd: widget.canSwipe ? _drop : null,
-      onHorizontalDragCancel: widget.canSwipe ? _springBack : null,
-      child: AnimatedBuilder(
-        animation: Listenable.merge([_enter, _flip, _leave]),
-        builder: (context, _) {
-          final come = Move.out.transform(_enter.value), go = Curves.easeIn.transform(_leave.value);
-          var x = _dx, y = 26 * (1 - come), turn = _dx / 26 * pi / 180, size = .97 + .03 * come;
-          switch (_leaving) {
-            case Grade.forgot || Grade.good:
-              final side = _leaving == Grade.good ? 1 : -1;
-              x += (side * box.maxWidth * 1.25 - x) * go;
-              turn += (side * 12 * pi / 180 - turn) * go;
-            case Grade.seen:
-              y -= 34 * go;
-              size -= .03 * go;
-            case null:
-          }
-          return Opacity(
-            opacity: come * (1 - go),
-            child: Transform.translate(
-              offset: Offset(x, y),
-              child: Transform.rotate(
-                angle: turn,
-                child: Transform.scale(scale: size, child: _sides()),
-              ),
-            ),
-          );
-        },
+  Widget build(BuildContext context) {
+    final can = widget.throws != Throws.none;
+    return LayoutBuilder(
+      builder: (context, box) => GestureDetector(
+        onTap: widget.onTap,
+        onVerticalDragUpdate: can ? (d) => _drag(d.delta.dy) : null,
+        onVerticalDragEnd: can ? (d) => _drop(d.velocity.pixelsPerSecond.dy) : null,
+        onVerticalDragCancel: can ? _springBack : null,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _scrolled,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_enter, _turn, _leave]),
+            builder: (context, _) {
+              final come = Move.out.transform(_enter.value), go = Curves.easeIn.transform(_leave.value);
+              final away = box.maxHeight * (_leaving == Grade.forgot ? 1 : -1);
+              final y = 26 * (1 - come) + _dy + (_leaving == null ? 0 : (away - _dy) * go);
+              return Opacity(
+                opacity: come * (1 - go),
+                child: Transform.translate(
+                  offset: Offset(0, y),
+                  child: Transform.scale(scale: .97 + .03 * come, child: _sides()),
+                ),
+              );
+            },
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _sides() {
-    final t = Move.out.transform(_flip.value), showBack = t >= .5 && widget.back != null;
-    final strength = (_dx.abs() / _enough).clamp(0.0, 1.0);
+    final t = _turn.value, showBack = t >= .5 && widget.back != null;
+    final strength = (_dy.abs() / _enough).clamp(0.0, 1.0);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -135,8 +156,11 @@ class FlipCardState extends State<FlipCard> with TickerProviderStateMixin {
             ..rotateY(showBack ? pi * (1 - t) : -pi * t),
           child: showBack ? widget.back : widget.front,
         ),
-        if (_dx < 0) Positioned(top: 82, right: 22, child: _Stamp('Forgot', good: false, strength: strength)),
-        if (_dx > 0) Positioned(top: 82, left: 22, child: _Stamp('Got it', good: true, strength: strength)),
+        // Each stamp is on the half of the card that is still on the screen.
+        if (_dy < 0 && widget.throws == Throws.upAndDown)
+          Align(alignment: const Alignment(0, .5), child: _Stamp('Got it', good: true, strength: strength)),
+        if (_dy > 0 && widget.throws == Throws.upAndDown)
+          Align(alignment: const Alignment(0, -.5), child: _Stamp('Forgot', good: false, strength: strength)),
       ],
     );
   }
@@ -152,12 +176,11 @@ class _Stamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
-    return Opacity(
-      opacity: strength,
-      child: Transform.rotate(
-        angle: (good ? -7 : 7) * pi / 180,
+    return IgnorePointer(
+      child: Opacity(
+        opacity: strength,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
           decoration: BoxDecoration(color: good ? look.good : look.bad, borderRadius: BorderRadius.circular(18)),
           child: Text(label, style: Letters.count.copyWith(color: look.card)),
         ),

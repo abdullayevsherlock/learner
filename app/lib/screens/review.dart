@@ -6,15 +6,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/deck.dart';
 import '../data/models.dart';
+import '../data/voice.dart';
 import '../look.dart';
-import '../widgets/card_faces.dart';
+import '../widgets/card_pages.dart';
+import '../widgets/card_view.dart';
 import '../widgets/flip_card.dart';
 import '../widgets/pieces.dart';
 
 void openReview(BuildContext context, Deck deck, List<Flashcard> cards) =>
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ReviewScreen(deck: deck, cards: cards)));
 
-/// Goes through some cards, one by one.
+/// Reviews some cards, one by one. Up is "got it", down is "forgot".
+/// Left and right only look: at the cards already answered, and back to the one that is next.
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({super.key, required this.deck, required this.cards});
   final Deck deck;
@@ -26,51 +29,62 @@ class ReviewScreen extends StatefulWidget {
 
 class _ReviewScreenState extends State<ReviewScreen> {
   late List<Flashcard> _cards = widget.cards;
+  late List<CardMemory> _memory = [for (final _ in _cards) CardMemory()];
+  late List<GlobalKey<FlipCardState>> _keys = [for (final _ in _cards) GlobalKey()];
+  var _pages = PageController();
   final List<Flashcard> _forgotten = [];
-  int _at = 0, _remembered = 0;
+  int _at = 0; // the card to answer
+  int _on = 0; // the card on the screen: _at, or an older one
+  int _remembered = 0;
 
-  // The card on the screen.
-  bool _open = false;
-  final _typed = TextEditingController();
-  final Set<int> _said = {};
-  var _card = GlobalKey<FlipCardState>();
+  void _forgetPages() {
+    _pages.dispose();
+    for (final m in _memory) {
+      m.dispose();
+    }
+  }
 
   @override
   void dispose() {
-    _typed.dispose();
+    stopTalking();
+    _forgetPages();
     super.dispose();
   }
 
-  void _show() {
+  void _turn() {
     FocusScope.of(context).unfocus();
     HapticFeedback.lightImpact();
-    setState(() => _open = true);
+    setState(_memory[_on].turn);
   }
 
-  void _next(Grade grade) {
+  void _answered(Grade grade) {
     final card = _cards[_at];
+    stopTalking();
     widget.deck.grade(card, grade);
     setState(() {
       if (grade == Grade.forgot) _forgotten.add(card);
       if (grade == Grade.good) _remembered++;
       _at++;
-      _resetCard();
+      _on = _at;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pages.hasClients) _pages.jumpToPage(_at);
     });
   }
 
-  void _again() => setState(() {
-    _cards = [..._forgotten];
-    _forgotten.clear();
-    _at = _remembered = 0;
-    _resetCard();
-  });
-
-  void _resetCard() {
-    _open = false;
-    _typed.clear();
-    _said.clear();
-    _card = GlobalKey();
+  void _again() {
+    _forgetPages();
+    setState(() {
+      _cards = [..._forgotten];
+      _memory = [for (final _ in _cards) CardMemory()];
+      _keys = [for (final _ in _cards) GlobalKey()];
+      _pages = PageController();
+      _forgotten.clear();
+      _at = _on = _remembered = 0;
+    });
   }
+
+  void _look(int at) => _pages.animateToPage(at, duration: Move.open, curve: Move.out);
 
   @override
   Widget build(BuildContext context) => Ground(
@@ -78,15 +92,45 @@ class _ReviewScreenState extends State<ReviewScreen> {
       backgroundColor: Colors.transparent,
       body: Builder(
         builder: (context) {
-          final edge = MediaQuery.paddingOf(context);
+          final edge = MediaQuery.paddingOf(context), done = _at == _cards.length;
+          Widget sides(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: child);
           return Padding(
-            padding: EdgeInsets.fromLTRB(20, edge.top + 10, 20, max(20, edge.bottom + 10)),
+            padding: EdgeInsets.only(top: edge.top + 10, bottom: max(20, edge.bottom + 10)),
+            // From the bottom up, so that a thrown card is drawn over the keys and the head.
             child: Column(
+              verticalDirection: VerticalDirection.up,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _Head(at: _at, of: _cards.length),
-                const SizedBox(height: 16),
-                if (_at < _cards.length) ..._review(_cards[_at]) else ..._done(),
+                if (!done) ...[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 66),
+                    child: sides(_on < _at ? _lookingKeys() : _answerKeys()),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      sides(_Head(at: _at, on: _on, of: _cards.length)),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: done
+                            ? sides(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _done()))
+                            : CardPages(
+                                controller: _pages,
+                                count: _at + 1,
+                                card: _page,
+                                onPage: (i) {
+                                  stopTalking();
+                                  FocusScope.of(context).unfocus();
+                                  setState(() => _on = i);
+                                },
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -95,38 +139,50 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ),
   );
 
-  List<Widget> _review(Flashcard card) {
-    final thought = card.kind == Kind.thought, writes = thought || card.kind == Kind.say;
-    void leave(Grade grade) => _card.currentState?.leave(grade);
-    return [
-      Expanded(
-        child: FlipCard(
-          key: _card,
-          open: _open,
-          canSwipe: _open,
-          onGone: _next,
-          front: GestureDetector(onTap: writes ? null : _show, child: CardFront(card: card, typed: _typed)),
-          back: thought
-              ? null
-              : CardBack(
-                  card: card,
-                  typed: _typed.text.trim(),
-                  said: _said,
-                  onSaid: (i) => setState(() => _said.remove(i) || _said.add(i)),
-                ),
-        ),
-      ),
-      const SizedBox(height: 16),
-      ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 66),
-        child: thought
-            ? BigKey('Next', onTap: () => leave(Grade.seen))
-            : _open
-            ? _Answers(onAnswer: leave)
-            : BigKey(card.kind == Kind.say ? 'Compare' : 'Show answer', onTap: _show),
-      ),
-    ];
+  Widget _page(int i) {
+    final card = _cards[i], memory = _memory[i];
+    final arrives = !memory.arrived;
+    memory.arrived = true;
+    return CardView(
+      card: card,
+      memory: memory,
+      flipKey: _keys[i],
+      arrives: arrives,
+      throws: i < _at
+          ? Throws.none
+          : card.kind == Kind.thought
+          ? Throws.up
+          : (memory.opened ? Throws.upAndDown : Throws.none),
+      onChanged: () => setState(() {}),
+      onGone: _answered,
+    );
   }
+
+  Widget _answerKeys() {
+    final card = _cards[_at];
+    void leave(Grade grade) => _keys[_at].currentState?.leave(grade);
+    if (card.kind == Kind.thought) return BigKey('Next', onTap: () => leave(Grade.seen));
+    if (!_memory[_at].opened) return BigKey(card.kind == Kind.say ? 'Compare' : 'Show answer', onTap: _turn);
+    return ThreeKeys(
+      left: 'Forgot',
+      leftIcon: LucideIcons.arrowDown,
+      onLeft: () => leave(Grade.forgot),
+      onTurn: _turn,
+      right: 'Got it',
+      rightIcon: LucideIcons.arrowUp,
+      onRight: () => leave(Grade.good),
+    );
+  }
+
+  Widget _lookingKeys() => ThreeKeys(
+    left: 'Previous',
+    leftIcon: LucideIcons.arrowLeft,
+    onLeft: _on > 0 ? () => _look(_on - 1) : null,
+    onTurn: _cards[_on].kind == Kind.thought ? null : _turn,
+    right: 'Next',
+    rightIcon: LucideIcons.arrowRight,
+    onRight: () => _look(_on + 1),
+  );
 
   List<Widget> _done() {
     final look = Look.of(context), left = _forgotten.length;
@@ -167,8 +223,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
 /// Close, how far you are, and the count.
 class _Head extends StatelessWidget {
-  const _Head({required this.at, required this.of});
-  final int at, of;
+  const _Head({required this.at, required this.on, required this.of});
+  final int at, on, of; // the card to answer, the card on the screen, how many
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +248,7 @@ class _Head extends StatelessWidget {
                           duration: const Duration(milliseconds: 400),
                           height: 7,
                           decoration: BoxDecoration(
-                            color: i < at ? look.ink : (i == at ? look.ink.withValues(alpha: .45) : quiet),
+                            color: i == on && on < at ? look.accent : (i < at ? look.ink : (i == at ? look.ink.withValues(alpha: .45) : quiet)),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -201,41 +257,8 @@ class _Head extends StatelessWidget {
                 ),
         ),
         const SizedBox(width: 14),
-        Text('${min(at + 1, of)} of $of', style: Letters.small.copyWith(fontWeight: FontWeight.w700)),
+        Text('${min(on + 1, of)} of $of', style: Letters.small.copyWith(fontWeight: FontWeight.w700)),
       ],
-    );
-  }
-}
-
-/// Swiping is the way to answer; these two do the same for a tap.
-class _Answers extends StatelessWidget {
-  const _Answers({required this.onAnswer});
-  final ValueChanged<Grade> onAnswer;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = Look.of(context);
-    const style = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
-    Widget side(Grade grade, List<Widget> children) => InkWell(
-      onTap: () => onAnswer(grade),
-      borderRadius: BorderRadius.circular(Corner.button),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
-        child: Row(spacing: 8, children: children),
-      ),
-    );
-    return Material(
-      type: MaterialType.transparency,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          side(Grade.forgot, [Icon(LucideIcons.arrowLeft, size: 22, color: look.ink), const Text('Forgot', style: style)]),
-          Flexible(
-            child: Text('Swipe the card', textAlign: TextAlign.center, style: Letters.small.copyWith(color: look.ink2)),
-          ),
-          side(Grade.good, [const Text('Got it', style: style), Icon(LucideIcons.arrowRight, size: 22, color: look.ink)]),
-        ],
-      ),
     );
   }
 }

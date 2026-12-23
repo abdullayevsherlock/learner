@@ -3,8 +3,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
+import '../data/voice.dart';
 import '../look.dart';
 
 /// The background of every screen. Also sets the colour of the phone's own icons.
@@ -202,6 +204,81 @@ class IconKey extends StatelessWidget {
   );
 }
 
+/// Says some English out loud. The [big] one is for the word, under the right thumb.
+class SoundKey extends StatelessWidget {
+  const SoundKey(this.text, {super.key, required this.label, this.big = false});
+  final String text, label;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    return Semantics(
+      label: label,
+      button: true,
+      child: Material(
+        color: big ? look.card2 : look.cardInk.withValues(alpha: .09),
+        borderRadius: BorderRadius.circular(big ? Corner.key : Corner.button),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () async {
+            HapticFeedback.selectionClick();
+            final ok = await sayInEnglish(text.replaceAll('*', ''));
+            if (!ok && context.mounted) showNote(context, 'This phone has no English voice yet.');
+          },
+          child: SizedBox.square(
+            dimension: big ? 68 : 46,
+            child: Icon(LucideIcons.volume2, size: big ? 30 : 22, color: big ? look.mark : look.cardInk),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The three keys under a card: left, flip, right.
+class ThreeKeys extends StatelessWidget {
+  const ThreeKeys({super.key, required this.left, required this.leftIcon, this.onLeft, required this.onTurn, required this.right, required this.rightIcon, this.onRight});
+  final String left, right;
+  final IconData leftIcon, rightIcon;
+  final VoidCallback? onLeft, onTurn, onRight; // null: nothing there, so it is dimmed
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    Widget key(VoidCallback? onTap, List<Widget> children) => Opacity(
+      opacity: onTap == null ? .35 : 1,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.button),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+          child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: children),
+        ),
+      ),
+    );
+    Widget icon(IconData i, [Color? c]) => Icon(i, size: 22, color: c ?? look.ink);
+    Widget word(String t, [Color? c]) => Text(t, style: Letters.name.copyWith(fontSize: 16, color: c ?? look.ink));
+    return Material(
+      type: MaterialType.transparency,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width - 40),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              key(onLeft, [icon(leftIcon), word(left)]),
+              key(onTurn, [icon(LucideIcons.rotateCw, look.ink2), word('Flip', look.ink2)]),
+              key(onRight, [word(right), icon(rightIcon)]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// "3 today".
 class DuePill extends StatelessWidget {
   const DuePill(this.count, {super.key});
@@ -255,9 +332,8 @@ class PageBody extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Expanded(
-        child: ListView(padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 10, 20, 24), children: children),
-      ),
+      SizedBox(height: MediaQuery.paddingOf(context).top), // nothing scrolls under the clock
+      Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 10, 20, 24), children: children)),
       if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 22), child: bottom),
     ],
   );

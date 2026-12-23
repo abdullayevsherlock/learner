@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/models.dart';
-import '../data/voice.dart';
 import '../look.dart';
 import 'demos.dart';
 import 'pieces.dart';
@@ -21,27 +20,10 @@ class CardFront extends StatelessWidget {
     return switch (card.kind) {
       Kind.word => _Face(
         card: card,
-        bottom: Text('Say what it means, then check yourself.', style: quiet),
+        bottom: _WithSound(card.title, big: true, label: 'Hear the word', child: Text('Say what it means, then check yourself.', style: quiet)),
         children: [
           Text(card.title, style: Letters.word(_heroSize(card.title))),
-          if (card.sound != null) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                IconKey(
-                  LucideIcons.volume2,
-                  label: 'Hear the word',
-                  color: look.cardInk,
-                  onTap: () async {
-                    final ok = await sayInEnglish(card.title);
-                    if (!ok && context.mounted) showNote(context, 'This phone has no English voice yet.');
-                  },
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(card.sound!, style: quiet.copyWith(fontSize: 17))),
-              ],
-            ),
-          ],
+          if (card.sound != null) ...[const SizedBox(height: 14), Text(card.sound!, style: quiet.copyWith(fontSize: 17))],
         ],
       ),
       Kind.picture => _Face(
@@ -104,20 +86,34 @@ class CardBack extends StatelessWidget {
         ],
       );
     }
+    if (card.kind == Kind.word) {
+      return _Face(
+        card: card,
+        bottom: _WithSound(card.title, big: true, label: 'Hear the word', child: from),
+        children: [
+          Text.rich(
+            TextSpan(
+              text: card.title,
+              style: Letters.word(22, height: 1.25),
+              children: [if (card.part != null) TextSpan(text: '  ${card.part}', style: quiet.copyWith(fontFamily: Letters.rounded, letterSpacing: 0))],
+            ),
+          ),
+          if (card.uzbek != null) ...[const SizedBox(height: 6), Text(card.uzbek!, style: Letters.word(34, height: 1.16))],
+          const SizedBox(height: 18),
+          _WithSound(card.answer!, label: 'Hear the meaning', child: Text(card.answer!, style: Letters.meaning.copyWith(fontSize: 18))),
+          if (card.example != null) ...[
+            const SizedBox(height: 14),
+            Box(child: _WithSound(card.example!, label: 'Hear the example', child: Marked(card.example!))),
+          ],
+        ],
+      );
+    }
     return _Face(
       card: card,
       bottom: from,
       children: [
-        if (card.kind == Kind.word)
-          Text.rich(
-            TextSpan(
-              text: card.title,
-              style: Letters.word(26, height: 1.25),
-              children: [if (card.part != null) TextSpan(text: '  ${card.part}', style: quiet.copyWith(fontFamily: Letters.rounded, letterSpacing: 0))],
-            ),
-          )
-        else
-          Text(card.title, style: Letters.word(card.kind == Kind.picture ? 40 : 32, height: 1.1)),
+        Text(card.title, style: Letters.word(card.kind == Kind.picture ? 40 : 32, height: 1.1)),
+        if (card.code != null) ...[const SizedBox(height: 14), Box(child: Text(card.code!, style: Letters.code.copyWith(color: look.mark)))],
         const SizedBox(height: 14),
         Text(card.answer!, style: Letters.meaning),
         if (card.example != null) ...[
@@ -132,10 +128,26 @@ class CardBack extends StatelessWidget {
             ),
           ),
         ],
-        if (card.uzbek != null) ...[const SizedBox(height: 14), Text(card.uzbek!, style: Letters.name)],
       ],
     );
   }
+}
+
+/// Something in English with its sound key on the right, where the thumb is.
+class _WithSound extends StatelessWidget {
+  const _WithSound(this.text, {required this.label, required this.child, this.big = false});
+  final String text, label;
+  final Widget child;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: child),
+      const SizedBox(width: 12),
+      SoundKey(text, label: label, big: big),
+    ],
+  );
 }
 
 double _heroSize(String text) {
@@ -150,7 +162,7 @@ class _Face extends StatelessWidget {
   final List<Widget> children; // in the middle
   final List<Widget> top; // or from the top
   final Widget? fill; // takes the height that is left
-  final Widget? bottom;
+  final Widget? bottom; // always in sight, at the same place on both sides
 
   @override
   Widget build(BuildContext context) => Panel(
@@ -160,18 +172,18 @@ class _Face extends StatelessWidget {
         _Band(card),
         Expanded(
           child: CustomScrollView(
+            scrollBehavior: const MaterialScrollBehavior().copyWith(overscroll: false),
             slivers: [
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
+                  padding: EdgeInsets.fromLTRB(22, 14, 22, bottom == null ? 22 : 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ...top,
                       if (children.isNotEmpty) ...[const Spacer(), ...children, const Spacer()],
                       if (fill != null) Expanded(child: fill!),
-                      if (bottom != null) ...[const SizedBox(height: 14), bottom!],
                     ],
                   ),
                 ),
@@ -179,6 +191,7 @@ class _Face extends StatelessWidget {
             ],
           ),
         ),
+        if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(22, 0, 22, 22), child: bottom),
       ],
     ),
   );
@@ -211,30 +224,51 @@ class _Band extends StatelessWidget {
   }
 }
 
-class _WriteBox extends StatelessWidget {
+class _WriteBox extends StatefulWidget {
   const _WriteBox(this.typed, this.hint);
   final TextEditingController typed;
   final String hint;
 
   @override
+  State<_WriteBox> createState() => _WriteBoxState();
+}
+
+class _WriteBoxState extends State<_WriteBox> {
+  late final _focus = FocusNode()..addListener(() => setState(() {}));
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final look = Look.of(context), style = Letters.body.copyWith(fontSize: 17, height: 1.45, fontFamily: Letters.rounded, color: look.cardInk);
-    return Container(
-      constraints: const BoxConstraints(minHeight: 120),
-      decoration: BoxDecoration(color: look.card2, borderRadius: BorderRadius.circular(Corner.box)),
-      child: TextField(
-        controller: typed,
-        maxLines: null,
-        expands: true,
-        textAlignVertical: TextAlignVertical.top,
-        textCapitalization: TextCapitalization.sentences,
-        style: style,
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          hintText: hint,
-          hintMaxLines: 3,
-          hintStyle: style.copyWith(color: look.cardInk2),
+    return GestureDetector(
+      onTap: _focus.requestFocus,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 120),
+        decoration: BoxDecoration(color: look.card2, borderRadius: BorderRadius.circular(Corner.box)),
+        // A swipe that starts on the box belongs to the card, until the box is being written in.
+        child: IgnorePointer(
+          ignoring: !_focus.hasFocus,
+          child: TextField(
+            controller: widget.typed,
+            focusNode: _focus,
+            maxLines: null,
+            expands: true,
+            textAlignVertical: TextAlignVertical.top,
+            textCapitalization: TextCapitalization.sentences,
+            style: style,
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              hintText: widget.hint,
+              hintMaxLines: 3,
+              hintStyle: style.copyWith(color: look.cardInk2),
+            ),
+          ),
         ),
       ),
     );

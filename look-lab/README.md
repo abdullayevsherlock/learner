@@ -14,6 +14,10 @@ Open `index.html` in a browser: options on the left, the app on the right. It wo
 - **Design, not Frontend.** The goal is design words (components, styles, screens and flows) to
   write better prompts and know the options for future apps, not to learn frontend code. So a
   Design card shows how to use the word **in a prompt**.
+- **SWE, not Backend and Big tech** (2026-12-23, after using the app). One main category for all of
+  software: APIs, databases, system design, Go, network, git, tools and shortcuts (VS Code, Chrome),
+  big tech. Many things belong to neither "backend" nor "big tech", and the goal is to learn widely.
+  The lab still shows the old two.
 - **No "Growth" category.** Maybe a Mnemonics one later. The app must make adding a category easy.
 
 ## The final look (the owner's pick, 2026-12-22)

@@ -6,13 +6,27 @@ Flutter, for Android (8.0 and newer). The look comes from [../look-lab](../look-
 
 | Step | What | State |
 |---|---|---|
-| 1 | The final look with sample cards: Today, a review with flipping and swiping, Library | **done**, 2026-12-22 |
+| 1 | The final look with sample cards: Today, a review with flipping and swiping, Library | **done**, 2026-12-22; gestures, sound and SWE from the owner's feedback, 2026-12-23 |
 | 2 | Real cards: saved on the phone, FSRS decides when they come back, the "+" button, Inbox | next |
 | 3 | Sync with the monoblock | |
 | 4 | "Add this to Learner": Claude makes the card | |
 | 5 | Progress, and backups to Telegram | |
 
-Saying an answer out loud, search and a Mnemonics category come after that. In the lab they are only
+## How it feels in the hand (the owner, 2026-12-23, after using step 1)
+
+They hold the phone in the right hand and use the thumb. What is used most sits low and to the right.
+
+- **Flipping:** tap the card, as many times as you like.
+- **Answering:** swipe **up** = got it, **down** = forgot. A short flick is enough. Swiping right was hard for them.
+- **Left and right only look:** right goes to older cards, left comes back. Nothing is answered there.
+- **An English word:** its sound key is big, low on the right, at the same place on both sides. On the
+  back: **the Uzbek translation first and biggest**, then the meaning, then the example. The meaning
+  and the example have a sound key too.
+- **A set of cards** can be skimmed: open any card and go left and right. Nothing is counted.
+
+## Later
+
+Saying an answer out loud, search and a Mnemonics category come after step 5. In the lab they are only
 pictures, so the app has no buttons for them yet.
 
 ## Run it
