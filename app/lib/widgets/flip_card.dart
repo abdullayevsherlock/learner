@@ -21,6 +21,8 @@ class FlipCard extends StatefulWidget {
     this.throws = Throws.none,
     this.onTap,
     this.onGone,
+    this.upWord = 'Got it',
+    this.downWord = 'Forgot',
   });
   final Widget front;
   final Widget? back;
@@ -29,6 +31,7 @@ class FlipCard extends StatefulWidget {
   final Throws throws;
   final VoidCallback? onTap;
   final ValueChanged<Grade>? onGone; // called when the card has left the screen
+  final String upWord, downWord; // what the two ways mean
 
   @override
   State<FlipCard> createState() => FlipCardState();
@@ -158,9 +161,9 @@ class FlipCardState extends State<FlipCard> with TickerProviderStateMixin {
         ),
         // Each stamp is on the half of the card that is still on the screen.
         if (_dy < 0 && widget.throws == Throws.upAndDown)
-          Align(alignment: const Alignment(0, .5), child: _Stamp('Got it', good: true, strength: strength)),
+          Align(alignment: const Alignment(0, .5), child: _Stamp(widget.upWord, good: true, strength: strength)),
         if (_dy > 0 && widget.throws == Throws.upAndDown)
-          Align(alignment: const Alignment(0, -.5), child: _Stamp('Forgot', good: false, strength: strength)),
+          Align(alignment: const Alignment(0, -.5), child: _Stamp(widget.downWord, good: false, strength: strength)),
       ],
     );
   }

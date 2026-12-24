@@ -164,7 +164,7 @@ void main() {
 
   testWidgets('a card with much on it scrolls first, then goes', (t) async {
     final deck = await start(t);
-    final long = Flashcard(id: 'long', sub: deck.subs.first, kind: Kind.question, title: 'Long', ask: 'Long?', answer: 'many words ' * 120);
+    final long = Flashcard(id: 'long', sub: deck.subs.first, kindName: 'question', body: {'title': 'Long', 'ask': 'Long?', 'answer': 'many words ' * 120});
     await review(t, deck, [long, deck.cards.first]);
     await tap(t, 'Show answer');
     await drag(t, const Offset(0, -200));
@@ -239,7 +239,7 @@ void main() {
   testWidgets('a subcategory with two parents shows under both, and its cards count once', (t) async {
     const a = Category(id: 'a', name: 'First', emoji: '💻', colour: 2), b = Category(id: 'b', name: 'Second', emoji: '🎨', colour: 3);
     const both = Sub(id: 's', name: 'Shared', parents: [a, b]);
-    const card = Flashcard(id: 'c', sub: both, kind: Kind.question, title: 'One card', ask: 'Why?', answer: 'Because.');
+    const card = Flashcard(id: 'c', sub: both, kindName: 'question', body: {'title': 'One card', 'ask': 'Why?', 'answer': 'Because.'});
     await start(t, cards: Deck(categories: const [a, b], subs: const [both], cards: const [card]));
     await tap(t, 'Library');
     expect(find.text('Shared'), findsNothing);
@@ -250,14 +250,13 @@ void main() {
     expect(find.text('1 card. Also in First'), findsOneWidget);
   });
 
-  testWidgets('finishing everything says so, and starting over brings it back', (t) async {
+  testWidgets('finishing everything says so', (t) async {
     final deck = await start(t);
     for (final c in deck.cards) {
       deck.grade(c, Grade.good);
     }
     await settle(t);
     expect(find.text('Done for today'), findsOneWidget);
-    await tap(t, 'Start over');
-    expect(find.text('Today’s plan'), findsOneWidget);
+    expect(find.text('Start'), findsNothing);
   });
 }

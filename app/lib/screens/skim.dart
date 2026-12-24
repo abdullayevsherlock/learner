@@ -82,7 +82,7 @@ class _SkimScreenState extends State<SkimScreen> {
                       left: 'Previous',
                       leftIcon: LucideIcons.arrowLeft,
                       onLeft: _on > 0 ? () => _go(_on - 1) : null,
-                      onTurn: cards[_on].kind == Kind.thought ? null : () => setState(_memory[_on].turn),
+                      onMiddle: cards[_on].kind == Kind.thought ? null : () => setState(_memory[_on].turn),
                       right: 'Next',
                       rightIcon: LucideIcons.arrowRight,
                       onRight: _on < cards.length - 1 ? () => _go(_on + 1) : null,

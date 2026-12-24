@@ -36,6 +36,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   int _at = 0; // the card to answer
   int _on = 0; // the card on the screen: _at, or an older one
   int _remembered = 0;
+  final _took = Stopwatch()..start(); // since the card to answer came
+
+  static const _longest = Duration(minutes: 5);
 
   void _forgetPages() {
     _pages.dispose();
@@ -60,7 +63,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   void _answered(Grade grade) {
     final card = _cards[_at];
     stopTalking();
-    widget.deck.grade(card, grade);
+    // Longer than five minutes means the phone was put down.
+    widget.deck.grade(card, grade, took: _took.elapsed > _longest ? _longest : _took.elapsed);
+    _took.reset();
     setState(() {
       if (grade == Grade.forgot) _forgotten.add(card);
       if (grade == Grade.good) _remembered++;
@@ -82,6 +87,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       _forgotten.clear();
       _at = _on = _remembered = 0;
     });
+    _took.reset();
   }
 
   void _look(int at) => _pages.animateToPage(at, duration: Move.open, curve: Move.out);
@@ -167,7 +173,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       left: 'Forgot',
       leftIcon: LucideIcons.arrowDown,
       onLeft: () => leave(Grade.forgot),
-      onTurn: _turn,
+      onMiddle: _turn,
       right: 'Got it',
       rightIcon: LucideIcons.arrowUp,
       onRight: () => leave(Grade.good),
@@ -178,7 +184,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     left: 'Previous',
     leftIcon: LucideIcons.arrowLeft,
     onLeft: _on > 0 ? () => _look(_on - 1) : null,
-    onTurn: _cards[_on].kind == Kind.thought ? null : _turn,
+    onMiddle: _cards[_on].kind == Kind.thought ? null : _turn,
     right: 'Next',
     rightIcon: LucideIcons.arrowRight,
     onRight: () => _look(_on + 1),

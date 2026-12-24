@@ -4,7 +4,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../data/deck.dart';
 import '../look.dart';
 import '../widgets/pieces.dart';
+import 'inbox.dart';
 import 'library.dart';
+import 'note.dart';
 import 'today.dart';
 
 /// The four tabs and the menu bar under them.
@@ -18,6 +20,42 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  final _draft = TextEditingController(); // what is written under "+" stays until it is saved
+  late final _life = AppLifecycleListener(onResume: widget.deck.refresh);
+
+  @override
+  void initState() {
+    super.initState();
+    _life; // starts listening
+    widget.deck.onSaveFailed = () {
+      if (mounted) showNote(context, 'The phone could not save that. Is it full?');
+    };
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    _draft.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final saved = await writeNote(
+      context,
+      title: 'What did you learn?',
+      text: _draft,
+      save: 'Save to Inbox',
+      onSave: (text) => switch (widget.deck.add(text)) {
+        null => 'Saved in the Inbox.',
+        0 => 'These cards are already here.',
+        final n => '${countOf(n, 'new card')} in the Inbox.',
+      },
+    );
+    if (saved == null || !mounted) return;
+    _draft.clear();
+    showNote(context, saved);
+  }
+
   void _go(int tab) => setState(() => _tab = tab);
 
   @override
@@ -31,14 +69,15 @@ class _HomeScreenState extends State<HomeScreen> {
         bottomNavigationBar: _MenuBar(
           tab: _tab,
           onTab: _go,
-          onAdd: () => showNote(context, 'Adding cards comes in the next step.'),
+          onAdd: _add,
+          deck: widget.deck,
         ),
         body: IndexedStack(
           index: _tab,
           children: [
-            TodayScreen(deck: widget.deck),
+            TodayScreen(deck: widget.deck, onInbox: () => _go(2)),
             LibraryScreen(deck: widget.deck),
-            const _Later('Inbox', 'New cards from Claude will land here. You keep the good ones.'),
+            InboxScreen(deck: widget.deck),
             const _Later('Progress', 'What you remember, and what keeps slipping, will be here.'),
           ],
         ),
@@ -63,10 +102,11 @@ class _Later extends StatelessWidget {
 }
 
 class _MenuBar extends StatelessWidget {
-  const _MenuBar({required this.tab, required this.onTab, required this.onAdd});
+  const _MenuBar({required this.tab, required this.onTab, required this.onAdd, required this.deck});
   final int tab;
   final ValueChanged<int> onTab;
   final VoidCallback onAdd;
+  final Deck deck;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +125,7 @@ class _MenuBar extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 22, color: colour),
+                  i == 2 ? _Count(deck, child: Icon(icon, size: 22, color: colour)) : Icon(icon, size: 22, color: colour),
                   const SizedBox(height: 3),
                   Text(
                     label,
@@ -133,6 +173,32 @@ class _MenuBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// How many new cards wait, on the Inbox icon.
+class _Count extends StatelessWidget {
+  const _Count(this.deck, {required this.child});
+  final Deck deck;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    return ListenableBuilder(
+      listenable: deck,
+      child: child,
+      builder: (context, child) {
+        final n = deck.inbox.length;
+        return Badge(
+          isLabelVisible: n > 0,
+          backgroundColor: look.accent,
+          textColor: look.accentInk,
+          label: Text(n > 99 ? '99+' : '$n', textScaler: TextScaler.noScaling),
+          child: child,
+        );
+      },
     );
   }
 }

@@ -9,21 +9,31 @@ import 'review.dart';
 
 /// Today's plan: the week on top, what is inside, and one button.
 class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key, required this.deck});
+  const TodayScreen({super.key, required this.deck, required this.onInbox});
   final Deck deck;
+  final VoidCallback onInbox;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: deck,
     builder: (context, _) {
-      final cards = deck.today, minutes = minutesFor(cards);
+      final cards = deck.today, minutes = minutesFor(cards), waiting = deck.inbox.length;
       if (cards.isEmpty) {
         return PageBody(
-          bottom: BigKey('Start over', quiet: true, onTap: deck.startOver),
+          bottom: waiting == 0 ? null : BigKey('Open Inbox', quiet: deck.cards.isNotEmpty, onTap: onInbox),
           children: [
-            const PageTitle('Done for today', 'Nothing left to review'),
+            PageTitle(deck.startedToday ? 'Done for today' : (deck.cards.isEmpty ? 'No cards yet' : 'A free day'), deck.startedToday ? 'Nothing left to review' : 'Nothing to review yet'),
             const SizedBox(height: 18),
-            _Week(before: deck.lastSixDays, doneToday: true),
+            _Week(deck.week),
+            if (waiting > 0) ...[
+              const SizedBox(height: 18),
+              Panel(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text('${countOf(waiting, 'new card')} ${waiting == 1 ? 'waits' : 'wait'} in the Inbox. Keep the good ones, and they come here.'),
+                ),
+              ),
+            ],
           ],
         );
       }
@@ -32,11 +42,18 @@ class TodayScreen extends StatelessWidget {
         children: [
           PageTitle('Today’s plan', '${countOf(cards.length, 'card')}, about ${countOf(minutes, 'minute')}'),
           const SizedBox(height: 18),
-          _Week(before: deck.lastSixDays, doneToday: false),
+          _Week(deck.week),
           const SizedBox(height: 18),
           for (final (i, kind) in Kind.values.where((k) => cards.any((c) => c.kind == k)).indexed) ...[
             if (i > 0) const SizedBox(height: 12),
             _PlanRow(kind, [for (final c in cards) if (c.kind == kind) c]),
+          ],
+          if (deck.waiting > 0) ...[
+            const SizedBox(height: 18),
+            Text(
+              '${countOf(deck.waiting, 'more new card')} will come in the next days.',
+              style: Letters.small.copyWith(color: Look.of(context).ink2),
+            ),
           ],
         ],
       );
@@ -68,21 +85,19 @@ class _PlanRow extends StatelessWidget {
 
 /// The last six days and today.
 class _Week extends StatelessWidget {
-  const _Week({required this.before, required this.doneToday});
-  final List<bool> before;
-  final bool doneToday;
+  const _Week(this.days);
+  final List<(DateTime, bool)> days;
 
   @override
   Widget build(BuildContext context) {
-    final look = Look.of(context), now = DateTime.now();
-    final done = [...before, doneToday];
+    final look = Look.of(context);
     return Semantics(
-      label: '${before.where((d) => d).length} of the last 6 days done',
+      label: '${days.where((d) => d.$2).length} of the last 7 days done',
       excludeSemantics: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (final (i, day) in done.indexed)
+          for (final (i, (date, day)) in days.indexed)
             Column(
               children: [
                 Container(
@@ -97,7 +112,7 @@ class _Week extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'MTWTFSS'[DateTime(now.year, now.month, now.day - 6 + i).weekday - 1],
+                  'MTWTFSS'[date.weekday - 1],
                   style: Letters.small.copyWith(fontSize: 13, fontWeight: FontWeight.w700, color: i == 6 ? look.ink : look.ink2),
                 ),
               ],

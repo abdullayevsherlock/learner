@@ -37,6 +37,7 @@ class Look {
   final Color good, bad;
   final Color shadow;
   final List<CategoryColour> categories;
+  CategoryColour colourOf(int category) => categories[category % categories.length];
   final bool lightCard; // panels are light, so system icons on them must be dark
 
   static const day = Look._(

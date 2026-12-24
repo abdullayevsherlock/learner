@@ -29,16 +29,16 @@ class CardFront extends StatelessWidget {
       Kind.picture => _Face(
         card: card,
         bottom: Text('Watch the little screen.', style: quiet),
-        children: [if (card.demo != null) DemoScreen(card.demo!), const SizedBox(height: 14), Text(card.ask!, style: Letters.question)],
+        children: [if (card.demo != null) DemoScreen(card.demo!), const SizedBox(height: 14), Text(card.ask, style: Letters.question)],
       ),
       Kind.question => _Face(
         card: card,
         bottom: Text('Answer in your head, then check yourself.', style: quiet),
-        children: [Text(card.ask!, style: Letters.question)],
+        children: [Text(card.ask, style: Letters.question)],
       ),
       Kind.say => _Face(
         card: card,
-        top: [const SizedBox(height: 6), Text(card.ask!, style: Letters.question), const SizedBox(height: 14)],
+        top: [const SizedBox(height: 6), Text(card.ask, style: Letters.question), const SizedBox(height: 14)],
         fill: _WriteBox(typed, 'Write it in your own words'),
       ),
       Kind.thought => _Face(
@@ -50,7 +50,7 @@ class CardFront extends StatelessWidget {
           Text(card.from ?? '', style: Letters.small.merge(quiet)),
           const SizedBox(height: 14),
         ],
-        fill: _WriteBox(typed, card.ask ?? 'Write what you think'),
+        fill: _WriteBox(typed, card.hint ?? 'Write what you think'),
       ),
     };
   }
@@ -77,7 +77,7 @@ class CardBack extends StatelessWidget {
           Box(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text('A good answer', style: quiet), const SizedBox(height: 2), Text(card.answer!)],
+              children: [Text('A good answer', style: quiet), const SizedBox(height: 2), Text(card.answer)],
             ),
           ),
           const SizedBox(height: 14),
@@ -100,7 +100,7 @@ class CardBack extends StatelessWidget {
           ),
           if (card.uzbek != null) ...[const SizedBox(height: 6), Text(card.uzbek!, style: Letters.word(34, height: 1.16))],
           const SizedBox(height: 18),
-          _WithSound(card.answer!, label: 'Hear the meaning', child: Text(card.answer!, style: Letters.meaning.copyWith(fontSize: 18))),
+          if (card.answer.isNotEmpty) _WithSound(card.answer, label: 'Hear the meaning', child: Text(card.answer, style: Letters.meaning.copyWith(fontSize: 18))),
           if (card.example != null) ...[
             const SizedBox(height: 14),
             Box(child: _WithSound(card.example!, label: 'Hear the example', child: Marked(card.example!))),
@@ -115,7 +115,7 @@ class CardBack extends StatelessWidget {
         Text(card.title, style: Letters.word(card.kind == Kind.picture ? 40 : 32, height: 1.1)),
         if (card.code != null) ...[const SizedBox(height: 14), Box(child: Text(card.code!, style: Letters.code.copyWith(color: look.mark)))],
         const SizedBox(height: 14),
-        Text(card.answer!, style: Letters.meaning),
+        Text(card.answer, style: Letters.meaning),
         if (card.example != null) ...[
           const SizedBox(height: 14),
           Box(
@@ -203,7 +203,7 @@ class _Band extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final category = card.sub.home, colour = Look.of(context).categories[category.colour];
+    final category = card.sub.home, colour = Look.of(context).colourOf(category.colour);
     return Container(
       color: colour.fill,
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),

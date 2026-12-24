@@ -1,9 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The app's own key is only on the owner's Mac, never in this repo. The phone takes an update only if it
+// is signed with the same key; with another one the app has to be removed first, and its cards with it.
+val ownKey = File(System.getProperty("user.home"), ".android/learner/key.properties")
 
 android {
     namespace = "com.abdullayevsherlock.learner"
@@ -27,11 +33,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (ownKey.exists()) {
+            create("own") {
+                val secret = Properties().apply { ownKey.inputStream().use { load(it) } }.getProperty("password")
+                storeFile = File(ownKey.parentFile, "learner.jks")
+                storePassword = secret
+                keyAlias = "learner"
+                keyPassword = secret
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Signed with this Mac's debug key for now. Before real cards are on the phone, give it
-            // a key of its own: a new key means removing the app first, and its cards with it.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (ownKey.exists()) "own" else "debug")
         }
     }
 }

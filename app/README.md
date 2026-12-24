@@ -7,13 +7,28 @@ Flutter, for Android (8.0 and newer). The look comes from [../look-lab](../look-
 | Step | What | State |
 |---|---|---|
 | 1 | The final look with sample cards: Today, a review with flipping and swiping, Library | **done**, 2026-12-22; gestures, sound and SWE from the owner's feedback, 2026-12-23 |
-| 2 | Real cards: saved on the phone, FSRS decides when they come back, the "+" button, Inbox | next |
-| 3 | Sync with the monoblock | |
+| 2 | Real cards: saved on the phone, FSRS decides when they come back, the "+" button, Inbox | **done**, 2026-12-24 |
+| 3 | Sync with the monoblock | next |
 | 4 | "Add this to Learner": Claude makes the card | |
 | 5 | Progress, and backups to Telegram | |
 
-Step 2 saves things the way the contract with the backend says (`lrn.md`, see [../CLAUDE.md](../CLAUDE.md)):
-the ids, the times, and what is not sent yet. Then step 3 only adds the sending.
+Everything is saved the way the contract with the backend says (`lrn.md`, see [../CLAUDE.md](../CLAUDE.md)):
+the ids, the times, and what is not sent yet (`unsent`). Step 3 only adds the sending.
+
+## How cards come and go
+
+- **New cards wait in the Inbox**, the 20 that came with the app too. Up = keep, down = drop.
+- **"+"** saves a rough note. Until the sync works, it is also how Claude's cards get in: the owner copies
+  this and pastes it there. `sub` is a subcategory's name; the fields of `body` are in the contract.
+
+  ```json
+  {"cards": [{"kind": "word", "sub": "New words", "body": {"title": "candid", "answer": "Honest.", "uzbek": "ochiq"}}]}
+  ```
+
+- **FSRS** gets whole days, and a day starts at 4 in the morning. At most 10 new cards a day come into
+  Today (`Deck.newPerDay`). A forgotten card stays in Today until it is remembered.
+- A day has its check mark when at least one card was answered.
+- Not there yet: changing or removing a card that was kept, and adding or renaming categories.
 
 ## How it feels in the hand (the owner, 2026-12-23, after using step 1)
 
@@ -50,12 +65,13 @@ tool/test-phone.sh stop
 | | |
 |---|---|
 | `lib/look.dart` | every colour, letter size, corner and movement. Change the look here |
-| `lib/data/` | what a card is (`models.dart`), the sample cards, and what was done today (`deck.dart`) |
+| `lib/data/` | what a card is (`models.dart`), everything the screens show (`deck.dart`), the database (`store.dart`), when a card comes back (`schedule.dart`), pasted cards (`paste.dart`), what the app starts with (`starter.dart`) |
 | `lib/screens/` | one file per screen |
 | `lib/widgets/` | the shared pieces, the card that flips and swipes, the two sides of each kind of card |
 
 - Gradle is 9.4.1, newer than Flutter's default, because this Mac's Android Studio has Java 25.
-- **Before real cards are on a phone (step 2), give the app its own signing key.** Now it uses this
-  Mac's debug key. A new key later means removing the app first, and its cards with it.
+- **The app has its own signing key**, in `~/.android/learner/` on the Mac, never in this repo. Without that
+  key an update can't be installed over the app: it has to be removed first, and its cards with it.
+- **The tables have a version** (`store.dart`). Changing them needs an `onUpgrade`, or the cards are lost.
 - The fonts are cut down to Latin, Cyrillic and pronunciation signs. Both are under the SIL Open Font
   License, next to the files.

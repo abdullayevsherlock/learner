@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learner/data/deck.dart';
+import 'package:learner/data/models.dart';
+import 'package:learner/data/starter.dart';
 import 'package:learner/look.dart';
 import 'package:learner/main.dart';
 
@@ -18,6 +20,14 @@ Future<void> loadLetters() async {
   await load(Letters.book, ['Literata-600', 'Literata-650']);
 }
 
+/// The starter cards, all kept already and all in Today. Nothing is saved.
+Deck keptDeck() => Deck(
+  categories: starterCategories,
+  subs: starterSubs,
+  cards: [for (final c in starterCards) c.moved(DateTime.now(), state: CardState.active)],
+  newPerDay: 100,
+);
+
 Future<Deck> start(WidgetTester t, {Size size = const Size(411, 914), double letters = 1, Brightness light = Brightness.dark, Deck? cards}) async {
   t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
@@ -27,7 +37,7 @@ Future<Deck> start(WidgetTester t, {Size size = const Size(411, 914), double let
   t.platformDispatcher.textScaleFactorTestValue = letters;
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearAllTestValues);
-  final deck = cards ?? Deck();
+  final deck = cards ?? keptDeck();
   await t.pumpWidget(LearnerApp(deck: deck));
   await t.pump();
   return deck;

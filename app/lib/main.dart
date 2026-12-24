@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data/deck.dart';
+import 'data/store.dart';
 import 'look.dart';
 import 'screens/home.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(LearnerApp(deck: Deck()));
+  runApp(LearnerApp(deck: await Deck.open(await Store.open())));
 }
 
 class LearnerApp extends StatelessWidget {

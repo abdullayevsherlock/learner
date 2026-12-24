@@ -77,7 +77,7 @@ class BandRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
-    final colour = look.categories[category.colour];
+    final colour = look.colourOf(category.colour);
     return InkWell(
       onTap: onTap,
       child: Stack(
@@ -236,12 +236,23 @@ class SoundKey extends StatelessWidget {
   }
 }
 
-/// The three keys under a card: left, flip, right.
+/// The three keys under a card: left, the middle one (flip), right.
 class ThreeKeys extends StatelessWidget {
-  const ThreeKeys({super.key, required this.left, required this.leftIcon, this.onLeft, required this.onTurn, required this.right, required this.rightIcon, this.onRight});
-  final String left, right;
-  final IconData leftIcon, rightIcon;
-  final VoidCallback? onLeft, onTurn, onRight; // null: nothing there, so it is dimmed
+  const ThreeKeys({
+    super.key,
+    required this.left,
+    required this.leftIcon,
+    this.onLeft,
+    this.middle = 'Flip',
+    this.middleIcon = LucideIcons.rotateCw,
+    required this.onMiddle,
+    required this.right,
+    required this.rightIcon,
+    this.onRight,
+  });
+  final String left, middle, right;
+  final IconData leftIcon, middleIcon, rightIcon;
+  final VoidCallback? onLeft, onMiddle, onRight; // null: nothing there, so it is dimmed
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +280,7 @@ class ThreeKeys extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               key(onLeft, [icon(leftIcon), word(left)]),
-              key(onTurn, [icon(LucideIcons.rotateCw, look.ink2), word('Flip', look.ink2)]),
+              key(onMiddle, [icon(middleIcon, look.ink2), word(middle, look.ink2)]),
               key(onRight, [word(right), icon(rightIcon)]),
             ],
           ),

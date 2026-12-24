@@ -22,7 +22,7 @@ class CardMemory {
 
 /// A whole card: both sides, turning and throwing.
 class CardView extends StatelessWidget {
-  const CardView({super.key, required this.card, required this.memory, required this.onChanged, this.flipKey, this.arrives = false, this.throws = Throws.none, this.onGone});
+  const CardView({super.key, required this.card, required this.memory, required this.onChanged, this.flipKey, this.arrives = false, this.throws = Throws.none, this.onGone, this.upWord = 'Got it', this.downWord = 'Forgot'});
   final Flashcard card;
   final CardMemory memory;
   final VoidCallback onChanged; // the memory changed, draw again
@@ -30,6 +30,7 @@ class CardView extends StatelessWidget {
   final bool arrives;
   final Throws throws;
   final ValueChanged<Grade>? onGone;
+  final String upWord, downWord;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +41,8 @@ class CardView extends StatelessWidget {
       arrives: arrives,
       throws: throws,
       onGone: onGone,
+      upWord: upWord,
+      downWord: downWord,
       onTap: () {
         if (FocusManager.instance.primaryFocus?.context?.widget is EditableText) return FocusScope.of(context).unfocus();
         // A card to write on is not opened by a tap next to the box.
