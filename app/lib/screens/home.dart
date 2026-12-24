@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/deck.dart';
+import '../data/versions.dart';
 import '../look.dart';
 import '../widgets/pieces.dart';
 import 'inbox.dart';
 import 'library.dart';
 import 'note.dart';
+import 'settings.dart';
 import 'today.dart';
 
 /// The four tabs and the menu bar under them.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.deck});
+  const HomeScreen({super.key, required this.deck, required this.versions});
   final Deck deck;
+  final Versions versions;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -78,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
             TodayScreen(deck: widget.deck, onInbox: () => _go(2)),
             LibraryScreen(deck: widget.deck),
             InboxScreen(deck: widget.deck),
-            const _Later('Progress', 'What you remember, and what keeps slipping, will be here.'),
+            _Progress(widget.versions),
           ],
         ),
       ),
@@ -86,17 +89,28 @@ class _HomeScreenState extends State<HomeScreen> {
   );
 }
 
-/// A tab that is not built yet.
-class _Later extends StatelessWidget {
-  const _Later(this.title, this.line);
-  final String title, line;
+/// Not built yet, except the way to Settings.
+class _Progress extends StatelessWidget {
+  const _Progress(this.versions);
+  final Versions versions;
 
   @override
   Widget build(BuildContext context) => PageBody(
     children: [
-      PageTitle(title, 'Not built yet'),
+      const PageTitle('Progress', 'Not built yet'),
       const SizedBox(height: 18),
-      Panel(child: Padding(padding: const EdgeInsets.all(20), child: Text(line))),
+      const Panel(
+        child: Padding(padding: EdgeInsets.all(20), child: Text('What you remember, and what keeps slipping, will be here.')),
+      ),
+      const SizedBox(height: 18),
+      Panel(
+        child: PanelRow(
+          title: 'Settings',
+          line: 'Version ${versions.mine.name}',
+          icon: LucideIcons.settings,
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsScreen(versions: versions))),
+        ),
+      ),
     ],
   );
 }

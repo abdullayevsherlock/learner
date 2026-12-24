@@ -7,12 +7,14 @@ import '../data/deck.dart';
 import '../data/models.dart';
 import '../data/voice.dart';
 import '../look.dart';
+import '../widgets/card_pages.dart';
 import '../widgets/card_view.dart';
 import '../widgets/flip_card.dart';
 import '../widgets/pieces.dart';
 import 'note.dart';
 
-/// The new cards one by one: up keeps, down drops. The same moves as in a review.
+/// The new cards next to each other: up keeps, down drops, like in a review. Sideways looks at the
+/// others, so the easy ones can be decided first. What is not decided stays in the inbox.
 class SortScreen extends StatefulWidget {
   const SortScreen({super.key, required this.deck, required this.cards});
   final Deck deck;
@@ -23,68 +25,82 @@ class SortScreen extends StatefulWidget {
 }
 
 class _SortScreenState extends State<SortScreen> {
-  late final List<Flashcard> _cards = [...widget.cards];
-  int _at = 0;
-  final List<bool> _kept = []; // for every card before _at: kept or dropped
-  var _memory = CardMemory()..opened = true; // both sides are open from the start
-  var _key = GlobalKey<FlipCardState>();
+  late final List<Flashcard> _left = [...widget.cards]; // not decided yet
+  final List<({Flashcard card, int at, bool kept})> _decided = []; // the last one is undone first
+  final _pages = PageController();
+  final Map<String, CardMemory> _memory = {}; // by card
+  final Map<String, GlobalKey<FlipCardState>> _keys = {}; // by card; a new key brings a thrown card back
+  int _on = 0; // which of _left is on the screen
+  String? _arriving; // the card that comes in with a small move
+  String? _news; // what was done last
+
+  CardMemory _memoryOf(Flashcard card) => _memory[card.id] ??= CardMemory()..opened = true; // both sides are open from the start
+  GlobalKey<FlipCardState> _keyOf(Flashcard card) => _keys[card.id] ??= GlobalKey();
 
   @override
   void dispose() {
     stopTalking();
-    _memory.dispose();
+    _pages.dispose();
+    for (final m in _memory.values) {
+      m.dispose();
+    }
     super.dispose();
   }
 
-  /// Shows the card at [to] as if it just came.
-  void _show(int to) {
-    final old = _memory;
+  /// Draws again with the card at [to] on the screen, as if it just came.
+  void _show(int to, {String? news}) {
     setState(() {
-      _at = to;
-      _memory = CardMemory()..opened = true;
-      _key = GlobalKey();
+      _on = _left.isEmpty ? 0 : to.clamp(0, _left.length - 1);
+      _arriving = _left.isEmpty ? null : _left[_on].id;
+      _news = news;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pages.hasClients) _pages.jumpToPage(_on);
+    });
   }
 
-  Future<void> _gone(Grade way) async {
+  Future<void> _gone(String id, Grade way) async {
     stopTalking();
-    final at = _at, keep = way != Grade.forgot;
-    if (keep && !_cards[at].hasPlace && !await _place()) return mounted ? _show(at) : null;
-    final card = _cards[at];
+    final at = _left.indexWhere((c) => c.id == id), keep = way != Grade.forgot;
+    if (keep && !_left[at].hasPlace && !await _place(at)) {
+      _keys.remove(id);
+      return mounted ? _show(at) : null;
+    }
+    final card = _left[at];
     widget.deck.move(card, state: keep ? CardState.active : CardState.dropped);
     if (!mounted) return;
-    _kept.add(keep);
-    _show(at + 1);
+    _keys.remove(id);
+    _left.removeAt(at);
+    _decided.add((card: card, at: at, kept: keep));
+    _show(at, news: keep ? 'Kept in ${card.sub.name}' : 'Dropped');
   }
 
   void _undo() {
-    widget.deck.move(_cards[_at - 1], state: CardState.inbox);
-    _kept.removeLast();
-    _show(_at - 1);
+    final last = _decided.removeLast();
+    widget.deck.move(last.card, state: CardState.inbox);
+    _left.insert(last.at, last.card);
+    _show(last.at, news: 'It is back');
   }
 
-  /// What was done last, or what can be done.
-  String get _line {
-    if (_at > 0) return _kept.last ? 'Kept in ${_cards[_at - 1].sub.name}' : 'Dropped';
-    return _cards[_at].kind == Kind.thought ? '' : 'Tap to see the other side';
-  }
+  String get _hint => [
+    if (_left[_on].kind != Kind.thought) 'Tap to flip.', //
+    if (_left.length > 1) 'Not sure? Swipe sideways.',
+  ].join(' ');
 
-  /// Asks where the card belongs. False when nothing was chosen.
-  Future<bool> _place() async {
-    final at = _at;
-    final sub = await showSheet<Sub>(context, (_) => _Places(deck: widget.deck, now: _cards[at].sub));
+  /// Asks where a card belongs. False when nothing was chosen.
+  Future<bool> _place(int at) async {
+    final sub = await showSheet<Sub>(context, (_) => _Places(deck: widget.deck, now: _left[at].sub));
     if (sub == null) return false;
-    widget.deck.move(_cards[at], sub: sub);
-    if (mounted) {
-      setState(() => _cards[at] = _cards[at].moved(DateTime.now(), sub: sub));
-    }
+    widget.deck.move(_left[at], sub: sub);
+    if (mounted) setState(() => _left[at] = _left[at].moved(DateTime.now(), sub: sub));
     return true;
   }
 
   @override
   Widget build(BuildContext context) {
-    final look = Look.of(context), done = _at == _cards.length, kept = _kept.where((k) => k).length;
+    final look = Look.of(context), done = _left.isEmpty, kept = _decided.where((d) => d.kept).length;
+    Widget sides(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: child);
+    void leave(Grade way) => _keyOf(_left[_on]).currentState?.leave(way);
     return Ground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -92,67 +108,96 @@ class _SortScreenState extends State<SortScreen> {
           builder: (context) {
             final edge = MediaQuery.paddingOf(context);
             return Padding(
-              padding: EdgeInsets.fromLTRB(20, edge.top + 10, 20, max(20, edge.bottom + 10)),
+              padding: EdgeInsets.only(top: edge.top + 10, bottom: max(20, edge.bottom + 10)),
               // From the bottom up, so that a thrown card is drawn over the keys and the head.
               child: Column(
                 verticalDirection: VerticalDirection.up,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (done)
-                    BigKey('Back', onTap: () => Navigator.pop(context))
+                    sides(BigKey('Back', onTap: () => Navigator.pop(context)))
                   else
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 66),
-                      child: ThreeKeys(
-                        left: 'Drop',
-                        leftIcon: LucideIcons.arrowDown,
-                        onLeft: () => _key.currentState?.leave(Grade.forgot),
-                        middle: 'Place',
-                        middleIcon: LucideIcons.folderInput,
-                        onMiddle: _place,
-                        right: 'Keep',
-                        rightIcon: LucideIcons.arrowUp,
-                        onRight: () => _key.currentState?.leave(Grade.good),
+                      child: sides(
+                        ThreeKeys(
+                          left: 'Drop',
+                          leftIcon: LucideIcons.arrowDown,
+                          onLeft: () => leave(Grade.forgot),
+                          middle: 'Place',
+                          middleIcon: LucideIcons.folderInput,
+                          onMiddle: () => _place(_on),
+                          right: 'Keep',
+                          rightIcon: LucideIcons.arrowUp,
+                          onRight: () => leave(Grade.good),
+                        ),
                       ),
                     ),
                   const SizedBox(height: 16),
                   Expanded(
                     child: done
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Text('All sorted', style: Letters.title),
-                              const SizedBox(height: 18),
-                              Text(
-                                kept == 0 ? 'Nothing was kept.' : '${countOf(kept, 'card')} went to your Library, and will come in Today.',
-                                style: Letters.body.copyWith(fontSize: 18, color: look.ink2),
-                              ),
-                            ],
+                        ? sides(
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Text('All sorted', style: Letters.title),
+                                const SizedBox(height: 18),
+                                Text(
+                                  kept == 0 ? 'Nothing was kept.' : '${countOf(kept, 'card')} went to your Library, and will come in Today.',
+                                  style: Letters.body.copyWith(fontSize: 18, color: look.ink2),
+                                ),
+                              ],
+                            ),
                           )
-                        : CardView(
-                            card: _cards[_at],
-                            memory: _memory,
-                            flipKey: _key,
-                            arrives: true,
-                            throws: Throws.upAndDown,
-                            upWord: 'Keep',
-                            downWord: 'Drop',
-                            onChanged: () => setState(() {}),
-                            onGone: _gone,
+                        : CardPages(
+                            controller: _pages,
+                            count: _left.length,
+                            onPage: (i) {
+                              if (i == _on) return;
+                              stopTalking();
+                              setState(() {
+                                _on = i;
+                                _arriving = _news = null;
+                              });
+                            },
+                            card: (i) {
+                              final card = _left[i];
+                              return CardView(
+                                card: card,
+                                memory: _memoryOf(card),
+                                flipKey: _keyOf(card),
+                                arrives: card.id == _arriving,
+                                throws: Throws.upAndDown,
+                                upWord: 'Keep',
+                                downWord: 'Drop',
+                                onChanged: () => setState(() {}),
+                                onGone: (way) => _gone(card.id, way),
+                              );
+                            },
                           ),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      IconKey(LucideIcons.x, label: 'Stop and go back', color: look.ink, onTap: () => Navigator.pop(context)),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(_line, maxLines: 2, overflow: TextOverflow.ellipsis, style: Letters.small.copyWith(color: look.ink2)),
-                      ),
-                      if (_at > 0) ...[IconKey(LucideIcons.undo2, label: 'Undo', color: look.ink, onTap: _undo), const SizedBox(width: 14)],
-                      Text('${min(_at + 1, _cards.length)} of ${_cards.length}', style: Letters.small.copyWith(fontWeight: FontWeight.w700)),
-                    ],
+                  sides(
+                    Row(
+                      children: [
+                        IconKey(LucideIcons.x, label: 'Stop and go back', color: look.ink, onTap: () => Navigator.pop(context)),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            _news ?? (done ? '' : _hint),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Letters.small.copyWith(color: look.ink2),
+                          ),
+                        ),
+                        if (_decided.isNotEmpty) ...[
+                          IconKey(LucideIcons.undo2, label: 'Undo', color: look.ink, onTap: _undo),
+                          const SizedBox(width: 14),
+                        ],
+                        if (!done) Text('${_on + 1} of ${_left.length}', style: Letters.small.copyWith(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
                   ),
                 ],
               ),

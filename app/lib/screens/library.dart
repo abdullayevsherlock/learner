@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/deck.dart';
 import '../data/models.dart';
@@ -66,17 +65,12 @@ class _Branch extends StatelessWidget {
                 children: [
                   if (due > 0) DuePill(due),
                   const SizedBox(width: 12),
-                  AnimatedRotation(
-                    turns: open ? .5 : 0,
-                    duration: Move.open,
-                    curve: Move.out,
-                    child: Icon(LucideIcons.chevronDown, size: 22, color: look.cardInk),
-                  ),
+                  TurningArrow(open: open),
                 ],
               ),
             ),
           ),
-          _Unfold(
+          Unfold(
             open: open,
             child: Column(
               children: [
@@ -102,22 +96,4 @@ class _Branch extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Opens and closes its child by height.
-class _Unfold extends StatelessWidget {
-  const _Unfold({required this.open, required this.child});
-  final bool open;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: open ? 1 : 0),
-    duration: Move.open,
-    curve: Move.out,
-    child: child,
-    builder: (context, height, child) => height == 0
-        ? const SizedBox(width: double.infinity)
-        : ClipRect(child: Align(alignment: Alignment.topCenter, heightFactor: height, child: child)),
-  );
 }

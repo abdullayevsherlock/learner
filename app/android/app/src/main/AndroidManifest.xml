@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To see if a newer version is out, and later to sync -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Learner"
         android:name="${applicationName}"

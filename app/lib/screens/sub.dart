@@ -29,84 +29,64 @@ class SubScreen extends StatelessWidget {
         builder: (_) => SkimScreen(title: sub.name, cards: cards, start: start),
       ),
     );
-    return Ground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
-          child: PageBody(
-            bottom: cards.isEmpty
-                ? null
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 18,
-                    children: [
-                      BigKey('Practise these', onTap: () => openReview(context, deck, cards)),
-                      BigKey('Skim through', quiet: true, onTap: () => skim(0)),
-                    ],
-                  ),
-            children: [
-              Row(
-                children: [
-                  IconKey(LucideIcons.arrowLeft, label: 'Back', color: look.ink, onTap: () => Navigator.pop(context)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      from.name,
-                      style: Letters.body.copyWith(fontWeight: FontWeight.w700, color: look.ink2),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              PageTitle(sub.name, countOf(cards.length, 'card') + (other.isEmpty ? '' : '. Also in ${other.join(' and ')}')),
-              const SizedBox(height: 18),
-              if (cards.isEmpty)
-                const Panel(
-                  child: Padding(padding: EdgeInsets.all(20), child: Text('No cards here yet. Keep one from the Inbox, or tell Claude what to add.')),
-                )
-              else
-                Panel(
-                  child: Column(
-                    children: [
-                      for (final (i, card) in cards.indexed)
-                        InkWell(
-                          onTap: () => skim(i),
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 62),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: i == 0 ? null : Border(top: BorderSide(color: look.cardInk.withValues(alpha: .1))),
-                            ),
-                            child: Row(
+    return InnerPage(
+      from: from.name,
+      bottom: cards.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 18,
+              children: [
+                BigKey('Practise these', onTap: () => openReview(context, deck, cards)),
+                BigKey('Skim through', quiet: true, onTap: () => skim(0)),
+              ],
+            ),
+      children: [
+        PageTitle(sub.name, countOf(cards.length, 'card') + (other.isEmpty ? '' : '. Also in ${other.join(' and ')}')),
+        const SizedBox(height: 18),
+        if (cards.isEmpty)
+          const Panel(
+            child: Padding(padding: EdgeInsets.all(20), child: Text('No cards here yet. Keep one from the Inbox, or tell Claude what to add.')),
+          )
+        else
+          Panel(
+            child: Column(
+              children: [
+                for (final (i, card) in cards.indexed)
+                  InkWell(
+                    onTap: () => skim(i),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 62),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        border: i == 0 ? null : Border(top: BorderSide(color: look.cardInk.withValues(alpha: .1))),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(card.title, style: Letters.name),
-                                      Text(
-                                        card.uzbek ?? card.code ?? (card.answer.isEmpty ? card.from ?? '' : card.answer),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Letters.small.copyWith(color: look.cardInk2),
-                                      ),
-                                    ],
-                                  ),
+                                Text(card.title, style: Letters.name),
+                                Text(
+                                  card.uzbek ?? card.code ?? (card.answer.isEmpty ? card.from ?? '' : card.answer),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Letters.small.copyWith(color: look.cardInk2),
                                 ),
-                                const SizedBox(width: 12),
-                                Icon(LucideIcons.chevronRight, size: 22, color: look.cardInk),
                               ],
                             ),
                           ),
-                        ),
-                    ],
+                          const SizedBox(width: 12),
+                          Icon(LucideIcons.chevronRight, size: 22, color: look.cardInk),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }

@@ -333,6 +333,113 @@ class Marked extends StatelessWidget {
   }
 }
 
+/// Opens and closes its child by height.
+class Unfold extends StatelessWidget {
+  const Unfold({super.key, required this.open, required this.child});
+  final bool open;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: open ? 1 : 0),
+    duration: Move.open,
+    curve: Move.out,
+    child: child,
+    builder: (context, height, child) => height == 0
+        ? const SizedBox(width: double.infinity)
+        : ClipRect(child: Align(alignment: Alignment.topCenter, heightFactor: height, child: child)),
+  );
+}
+
+/// Points down when something can be opened, up when it is open.
+class TurningArrow extends StatelessWidget {
+  const TurningArrow({super.key, required this.open});
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) => AnimatedRotation(
+    turns: open ? .5 : 0,
+    duration: Move.open,
+    curve: Move.out,
+    child: Icon(LucideIcons.chevronDown, size: 22, color: Look.of(context).cardInk),
+  );
+}
+
+/// A row in a panel that does something: two lines, and a picture on the right.
+class PanelRow extends StatelessWidget {
+  const PanelRow({super.key, required this.title, required this.line, required this.icon, required this.onTap, this.divider = false});
+  final String title, line;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool divider; // a thin line above it
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
+          decoration: BoxDecoration(border: divider ? Border(top: BorderSide(color: look.cardInk.withValues(alpha: .1))) : null),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Letters.name),
+                    Text(line, style: Letters.small.copyWith(color: look.cardInk2)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Icon(icon, size: 22, color: look.cardInk),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A screen opened from another one: a way back on top, no menu bar.
+class InnerPage extends StatelessWidget {
+  const InnerPage({super.key, required this.from, required this.children, this.bottom});
+  final String from;
+  final List<Widget> children;
+  final Widget? bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    return Ground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
+          child: PageBody(
+            bottom: bottom,
+            children: [
+              Row(
+                children: [
+                  IconKey(LucideIcons.arrowLeft, label: 'Back', color: look.ink, onTap: () => Navigator.pop(context)),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(from, style: Letters.body.copyWith(fontWeight: FontWeight.w700, color: look.ink2))),
+                ],
+              ),
+              const SizedBox(height: 18),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// A screen that scrolls when it is too tall. [bottom] always stays in sight.
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children, this.bottom});

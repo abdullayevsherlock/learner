@@ -17,7 +17,8 @@ the ids, the times, and what is not sent yet (`unsent`). Step 3 only adds the se
 
 ## How cards come and go
 
-- **New cards wait in the Inbox**, the 20 that came with the app too. Up = keep, down = drop.
+- **New cards wait in the Inbox**, the 20 that came with the app too. Up = keep, down = drop, sideways = look
+  at the others first. What is not decided stays there.
 - **"+"** saves a rough note. Until the sync works, it is also how Claude's cards get in: the owner copies
   this and pastes it there. `sub` is a subcategory's name; the fields of `body` are in the contract.
 
@@ -29,6 +30,16 @@ the ids, the times, and what is not sent yet (`unsent`). Step 3 only adds the se
   Today (`Deck.newPerDay`). A forgotten card stays in Today until it is remembered.
 - A day has its check mark when at least one card was answered.
 - Not there yet: changing or removing a card that was kept, and adding or renaming categories.
+
+## A new version
+
+Every APK the owner gets is a new version, so they can see what they have (Progress, then Settings):
+
+1. Raise `version` in `pubspec.yaml`: `0.3.0+3` becomes `0.4.0+4`. The number after `+` always goes up by one.
+2. Put it on top of `assets/versions.json`: one line for the owner, then every change they can notice, in plain
+   words. A test fails if the two files do not agree.
+3. Build, send it on Telegram, and push. The app compares itself with that file **on GitHub**, so before the push
+   it can't know about the new version.
 
 ## How it feels in the hand (the owner, 2026-12-23, after using step 1)
 
@@ -65,7 +76,7 @@ tool/test-phone.sh stop
 | | |
 |---|---|
 | `lib/look.dart` | every colour, letter size, corner and movement. Change the look here |
-| `lib/data/` | what a card is (`models.dart`), everything the screens show (`deck.dart`), the database (`store.dart`), when a card comes back (`schedule.dart`), pasted cards (`paste.dart`), what the app starts with (`starter.dart`) |
+| `lib/data/` | what a card is (`models.dart`), everything the screens show (`deck.dart`), the database (`store.dart`), when a card comes back (`schedule.dart`), pasted cards (`paste.dart`), what the app starts with (`starter.dart`), the versions (`versions.dart`) |
 | `lib/screens/` | one file per screen |
 | `lib/widgets/` | the shared pieces, the card that flips and swipes, the two sides of each kind of card |
 

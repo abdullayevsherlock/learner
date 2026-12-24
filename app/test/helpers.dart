@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learner/data/deck.dart';
 import 'package:learner/data/models.dart';
 import 'package:learner/data/starter.dart';
+import 'package:learner/data/versions.dart';
 import 'package:learner/look.dart';
 import 'package:learner/main.dart';
 
@@ -28,7 +31,11 @@ Deck keptDeck() => Deck(
   newPerDay: 100,
 );
 
-Future<Deck> start(WidgetTester t, {Size size = const Size(411, 914), double letters = 1, Brightness light = Brightness.dark, Deck? cards}) async {
+/// The real list of versions. [online] is what GitHub answers.
+final versionList = File('assets/versions.json').readAsStringSync();
+Versions knownVersions({Future<String> Function()? online}) => Versions(Version.read(versionList), ask: online ?? () async => versionList);
+
+Future<Deck> start(WidgetTester t, {Size size = const Size(411, 914), double letters = 1, Brightness light = Brightness.dark, Deck? cards, Versions? versions}) async {
   t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
   t.view.padding = const FakeViewPadding(top: 80, bottom: 48);
@@ -38,7 +45,7 @@ Future<Deck> start(WidgetTester t, {Size size = const Size(411, 914), double let
   addTearDown(t.view.reset);
   addTearDown(t.platformDispatcher.clearAllTestValues);
   final deck = cards ?? keptDeck();
-  await t.pumpWidget(LearnerApp(deck: deck));
+  await t.pumpWidget(LearnerApp(deck: deck, versions: versions ?? knownVersions()));
   await t.pump();
   return deck;
 }

@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Kept in New words'), findsOneWidget);
     await swipe(t, 140);
     expect(deck.inbox.length, 18);
-    expect(find.text('3 of 20'), findsOneWidget);
+    expect(find.text('1 of 18'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('Stop and go back'));
     await settle(t);
     await tap(t, 'Today');
@@ -36,6 +36,66 @@ void main() {
     await tap(t, 'Show answer');
     await tap(t, 'Got it');
     expect(find.text('Done for today'), findsOneWidget);
+  });
+
+  testWidgets('sideways looks at the others, and the sure ones can be kept first', (t) async {
+    final deck = await start(t, cards: newDeck());
+    final names = deck.inbox.map((c) => c.title).toList();
+    Future<void> sideways(double dx) async {
+      await t.timedDragFrom(t.getCenter(find.byType(FlipCard).first), Offset(dx, 0), const Duration(milliseconds: 700));
+      await settle(t);
+    }
+
+    await tap(t, 'Open Inbox');
+    await tap(t, 'Look through them');
+    await sideways(-90);
+    await sideways(-90);
+    expect(find.text('3 of 20'), findsOneWidget);
+    expect(deck.inbox.length, 20, reason: 'looking decides nothing');
+    await swipe(t, -140);
+    expect(deck.cards.single.title, names[2]);
+    expect(find.text('3 of 19'), findsOneWidget, reason: 'the next one took its place');
+
+    await sideways(90);
+    await swipe(t, 140);
+    expect(deck.inbox.map((c) => c.title), isNot(contains(names[1])));
+    await sideways(90);
+    expect(find.text('1 of 18'), findsOneWidget);
+    expect(find.text(names[0]), findsWidgets, reason: 'the first one still waits');
+
+    for (final back in [names[1], names[2]]) {
+      await t.tap(find.bySemanticsLabel('Undo'));
+      await settle(t);
+      expect(deck.inbox.map((c) => c.title), contains(back));
+    }
+    expect(find.text('3 of 20'), findsOneWidget);
+    expect(deck.cards, isEmpty);
+    expect(find.bySemanticsLabel('Undo'), findsNothing);
+  });
+
+  testWidgets('deciding the last one shows the one before it; leaving keeps the rest in the inbox', (t) async {
+    final deck = await start(t, cards: Deck(categories: starterCategories, subs: starterSubs, cards: starterCards.take(3).toList()));
+    await tap(t, 'Open Inbox');
+    await tap(t, 'Look through them');
+    for (var i = 0; i < 2; i++) {
+      await t.timedDragFrom(t.getCenter(find.byType(FlipCard).first), const Offset(-90, 0), const Duration(milliseconds: 700));
+      await settle(t);
+    }
+    await tap(t, 'Keep');
+    expect(find.text('2 of 2'), findsOneWidget);
+    await tap(t, 'Drop');
+    expect(find.text('1 of 1'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Stop and go back'));
+    await settle(t);
+    expect(find.text('1 new card'), findsOneWidget);
+    expect(deck.inbox.single.title, 'articulate');
+    await tap(t, 'Look through them');
+    await tap(t, 'Keep');
+    expect(find.text('All sorted'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Undo'));
+    await settle(t);
+    expect(find.text('1 of 1'), findsOneWidget);
+    expect(find.byType(FlipCard), findsOneWidget);
   });
 
   testWidgets('undo puts the card back in front of you', (t) async {

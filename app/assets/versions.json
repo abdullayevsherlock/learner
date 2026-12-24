@@ -1,0 +1,38 @@
+[
+  {
+    "version": "0.3.0",
+    "build": 3,
+    "date": "2026-12-24",
+    "title": "Look through the Inbox freely, and Settings",
+    "changes": [
+      "Inbox: swipe sideways to see the other new cards, and keep or drop them in any order. The ones you leave stay in the Inbox.",
+      "Settings, in Progress: which version you have, if it is the newest one, and what changed in every version.",
+      "Updates now install over the app, and your cards stay."
+    ]
+  },
+  {
+    "version": "0.2.0",
+    "build": 2,
+    "date": "2026-12-24",
+    "title": "Real cards, saved on the phone",
+    "changes": [
+      "Cards, answers and notes stay on the phone after you close the app.",
+      "A card you remember comes back later each time. A forgotten one stays in Today until you get it.",
+      "At most 10 new cards come into Today in a day.",
+      "Inbox: swipe up to keep a new card, down to drop it.",
+      "“+” saves a rough note, and takes cards you copied from Claude.",
+      "The app got its own signing key, so the old app had to be removed this one time."
+    ]
+  },
+  {
+    "version": "0.1.0",
+    "build": 1,
+    "date": "2026-12-23",
+    "title": "The look, with sample cards",
+    "changes": [
+      "Today, the Library, and a review with cards that flip.",
+      "Swipe up for “got it”, down for “forgot”. Left and right only look.",
+      "English words: the Uzbek first and biggest, and the phone says them out loud."
+    ]
+  }
+]
