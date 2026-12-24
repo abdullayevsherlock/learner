@@ -12,6 +12,9 @@ Flutter, for Android (8.0 and newer). The look comes from [../look-lab](../look-
 | 4 | "Add this to Learner": Claude makes the card | |
 | 5 | Progress, and backups to Telegram | |
 
+Step 2 saves things the way the contract with the backend says (`lrn.md`, see [../CLAUDE.md](../CLAUDE.md)):
+the ids, the times, and what is not sent yet. Then step 3 only adds the sending.
+
 ## How it feels in the hand (the owner, 2026-12-23, after using step 1)
 
 They hold the phone in the right hand and use the thumb. What is used most sits low and to the right.

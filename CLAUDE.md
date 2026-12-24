@@ -8,8 +8,8 @@ The owner's own flashcards app, **for Android first**, developed on the MacBook.
 | [app/](app/README.md) | the app, in **Flutter**. Its README says what is built, what comes next and how to run it |
 | [look-lab/](look-lab/README.md) | where the owner chose the design (2026-12-22), before any app code. The app follows its final look |
 
-The backend is another repo, `m-sync-api`, one for all the owner's apps. Only notes so far, and a
-draft contract for this app: `../_abdullayevsh_claude/3y-project-ideas/m-sync-api.md`.
+The backend is another repo, `m-sync-api`, one for all the owner's apps. What this app and the backend
+send each other is agreed for now: `../_abdullayevsh_claude/3y-project-ideas/m-sync-api/lrn.md`.
 
 **Do not wait for the owner's phone.** They use it all day and can't leave it on a cable. Check
 everything on the test phone (`app/tool/test-phone.sh`), then show the result: screenshots, and the
