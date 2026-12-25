@@ -49,7 +49,7 @@ class InboxScreen extends StatelessWidget {
           const SizedBox(height: 18),
           if (cards.isEmpty)
             const Panel(
-              child: Padding(padding: EdgeInsets.all(20), child: Text('Ask Claude for cards, copy them, and paste them under “+”. They land here first.')),
+              child: Padding(padding: EdgeInsets.all(20), child: Text('Tell Claude what you learned. The cards it makes come here by themselves.')),
             )
           else
             for (final (i, category) in ({for (final c in cards) c.sub.home}.toList()..sort((a, b) => _order(a) - _order(b))).indexed) ...[

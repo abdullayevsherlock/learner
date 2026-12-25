@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/deck.dart';
+import '../data/sync.dart';
 import '../data/versions.dart';
 import '../look.dart';
 import '../widgets/pieces.dart';
@@ -13,9 +14,10 @@ import 'today.dart';
 
 /// The four tabs and the menu bar under them.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.deck, required this.versions});
+  const HomeScreen({super.key, required this.deck, required this.versions, this.sync});
   final Deck deck;
   final Versions versions;
+  final Sync? sync;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -24,12 +26,19 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   final _draft = TextEditingController(); // what is written under "+" stays until it is saved
-  late final _life = AppLifecycleListener(onResume: widget.deck.refresh);
+  late final _life = AppLifecycleListener(
+    onResume: () {
+      widget.deck.refresh();
+      widget.sync?.open();
+    },
+    onHide: () => widget.sync?.close(),
+  );
 
   @override
   void initState() {
     super.initState();
     _life; // starts listening
+    widget.sync?.open();
     widget.deck.onSaveFailed = () {
       if (mounted) showNote(context, 'The phone could not save that. Is it full?');
     };
@@ -81,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
             TodayScreen(deck: widget.deck, onInbox: () => _go(2)),
             LibraryScreen(deck: widget.deck),
             InboxScreen(deck: widget.deck),
-            _Progress(widget.versions),
+            _Progress(widget.versions, widget.sync),
           ],
         ),
       ),
@@ -91,8 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Not built yet, except the way to Settings.
 class _Progress extends StatelessWidget {
-  const _Progress(this.versions);
+  const _Progress(this.versions, this.sync);
   final Versions versions;
+  final Sync? sync;
 
   @override
   Widget build(BuildContext context) => PageBody(
@@ -108,7 +118,7 @@ class _Progress extends StatelessWidget {
           title: 'Settings',
           line: 'Version ${versions.mine.name}',
           icon: LucideIcons.settings,
-          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsScreen(versions: versions))),
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SettingsScreen(versions: versions, sync: sync))),
         ),
       ),
     ],

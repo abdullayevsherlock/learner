@@ -30,11 +30,17 @@ class Category {
       name = j['name'] as String,
       emoji = j['emoji'] as String,
       colour = j['colour'] as int,
-      pos = j['pos'] as int;
+      pos = j['pos'] as num;
 
   final String id, name, emoji;
   final int colour; // which of Look.categories
-  final int pos; // the smaller one is shown first
+  final num pos; // the smaller one is shown first
+
+  // After a sync the same category is a new object.
+  @override
+  bool operator ==(Object other) => other is Category && other.id == id;
+  @override
+  int get hashCode => id.hashCode;
 
   Json toJson() => {
     'id': id, 'name': name, 'emoji': emoji, 'colour': colour, 'pos': pos, //
@@ -49,12 +55,17 @@ class Sub {
     : id = j['id'] as String,
       name = j['name'] as String,
       parents = _known(j['cat_ids'] as List, categories),
-      pos = j['pos'] as int;
+      pos = j['pos'] as num;
 
   final String id, name;
   final List<Category> parents; // the first one is its home
-  final int pos;
+  final num pos;
   Category get home => parents.first;
+
+  @override
+  bool operator ==(Object other) => other is Sub && other.id == id;
+  @override
+  int get hashCode => id.hashCode;
 
   static List<Category> _known(List<Object?> ids, Map<String, Category> categories) {
     final found = [for (final id in ids) ?categories[id]];
@@ -106,7 +117,10 @@ class Flashcard {
     : id = j['id'] as String,
       sub = subOf(j['sub_id'] as String?),
       kindName = j['kind'] as String,
-      body = (j['body'] as Map).cast(),
+      body = switch (j['body']) {
+        final Map<Object?, Object?> body => body.cast(),
+        _ => const {}, // the backend does not check it, and one bad card must not stop the app
+      },
       state = CardState.values.asNameMap()[j['state']] ?? CardState.dropped,
       createdAt = j['created_at'] as String,
       updatedAt = j['updated_at'] as String;

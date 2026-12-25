@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../data/deck.dart' show countOf;
+import '../data/sync.dart';
 import '../data/versions.dart';
 import '../look.dart';
 import '../widgets/pieces.dart';
 
-/// Settings. Only "About" so far: which version this is, and what changed in each one.
+/// Settings: the sync, which version this is, and what changed in each one.
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.versions});
+  const SettingsScreen({super.key, required this.versions, this.sync});
   final Versions versions;
+  final Sync? sync;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -29,6 +32,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         const Text('Settings', style: Letters.title),
         const SizedBox(height: 24),
+        if (widget.sync case final sync?) ...[
+          Text('Sync', style: Letters.heading.copyWith(color: Look.of(context).ink)),
+          const SizedBox(height: 12),
+          Panel(child: ListenableBuilder(listenable: sync, builder: (context, _) => _SyncRow(sync))),
+          const SizedBox(height: 28),
+        ],
         Text('About', style: Letters.heading.copyWith(color: Look.of(context).ink)),
         const SizedBox(height: 12),
         Panel(
@@ -68,6 +77,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
+class _SyncRow extends StatelessWidget {
+  const _SyncRow(this.sync);
+  final Sync sync;
+
+  String get _last {
+    final at = sync.last?.toLocal();
+    if (at == null) return 'It has not synced yet.';
+    String two(int n) => '$n'.padLeft(2, '0');
+    final time = '${two(at.hour)}:${two(at.minute)}', now = DateTime.now();
+    final today = at.year == now.year && at.month == now.month && at.day == now.day;
+    return 'Last time: ${today ? 'today' : '${at.day} ${_months[at.month - 1]}'} at $time.';
+  }
+
+  @override
+  Widget build(BuildContext context) => PanelRow(
+    title: switch (sync.state) {
+      SyncState.notYet || SyncState.syncing => 'Syncing…',
+      SyncState.done => 'Everything is synced',
+      SyncState.away => 'The monoblock is not reachable',
+      SyncState.wrongKey || SyncState.failed => 'The sync does not work',
+    },
+    line: switch (sync.state) {
+      SyncState.notYet || SyncState.syncing || SyncState.done => _last,
+      SyncState.away => '${sync.waiting == 0 ? 'Nothing waits' : '${countOf(sync.waiting, 'change')} ${sync.waiting == 1 ? 'waits' : 'wait'}'} for its Wi-Fi. $_last',
+      SyncState.wrongKey => 'The monoblock does not know this app’s key. Tell Claude.',
+      SyncState.failed => '${sync.problem} Tell Claude.',
+    },
+    icon: switch (sync.state) {
+      SyncState.done => LucideIcons.check,
+      SyncState.away => LucideIcons.wifiOff,
+      SyncState.wrongKey || SyncState.failed => LucideIcons.triangleAlert,
+      _ => LucideIcons.refreshCw,
+    },
+    onTap: sync.sync,
+  );
+}
+
+const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 /// Every version with its date and one line. A tap opens the details.
 class VersionsScreen extends StatefulWidget {
   const VersionsScreen({super.key, required this.versions});
@@ -79,8 +127,6 @@ class VersionsScreen extends StatefulWidget {
 
 class _VersionsScreenState extends State<VersionsScreen> {
   final Set<int> _open = {};
-
-  static const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   @override
   Widget build(BuildContext context) {

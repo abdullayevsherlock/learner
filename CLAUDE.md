@@ -9,7 +9,7 @@ The owner's own flashcards app, **for Android first**, developed on the MacBook.
 | [look-lab/](look-lab/README.md) | where the owner chose the design (2026-12-22), before any app code. The app follows its final look |
 
 The backend is another repo, `../m-sync-api`, one for all the owner's apps. Its part for this app is built and
-runs on the monoblock; the app does not sync with it yet. What the two send each other is the contract:
+runs on the monoblock, and the app syncs with it since 0.4.0. What the two send each other is the contract:
 `../m-sync-api/.claude/memory/notes/lrn-contract.md`.
 
 **Do not wait for the owner's phone.** They use it all day and can't leave it on a cable. Check

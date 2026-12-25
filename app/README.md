@@ -8,19 +8,32 @@ Flutter, for Android (8.0 and newer). The look comes from [../look-lab](../look-
 |---|---|---|
 | 1 | The final look with sample cards: Today, a review with flipping and swiping, Library | **done**, 2026-12-22; gestures, sound and SWE from the owner's feedback, 2026-12-23 |
 | 2 | Real cards: saved on the phone, FSRS decides when they come back, the "+" button, Inbox | **done**, 2026-12-24 |
-| 3 | Sync with the monoblock | next |
-| 4 | "Add this to Learner": Claude makes the card | |
-| 5 | Progress, and backups to Telegram | |
+| 3 | Sync with the monoblock | **done**, 2026-12-25 |
+| 4 | "Add this to Learner": Claude makes the card | next |
+| 5 | Feedback on a card: a few words, to go through with Claude | |
+| 6 | Progress, and backups to Telegram | |
 
 Everything is saved the way the contract with the backend says (`lrn-contract.md`, see [../CLAUDE.md](../CLAUDE.md)):
-the ids, the times, and what is not sent yet (`unsent`). Step 3 only adds the sending.
+the ids, the times, and what is not sent yet (`unsent`).
+
+## The sync
+
+`lib/data/sync.dart`. No screen waits for it, and away from the monoblock's Wi-Fi the app works as before.
+
+- It syncs when the app opens, about 3 seconds after a change, and when the backend says that something is new.
+  When the app is closed it does nothing.
+- Settings (in Progress) shows when it worked last, how many changes wait, and what is wrong. A tap syncs now.
+- **The key is never in this repo.** `tool/build.sh` reads it from the monoblock and builds it in. An app built
+  without it has no sync.
+- **Do not open the real build on the test phone**: it would sync with the owner's real cards. Make a test build
+  for a throwaway backend (`LRN_KEY` and `LRN_URL`, see `tool/build.sh`). From the test phone the Mac is `10.0.2.2`.
 
 ## How cards come and go
 
 - **New cards wait in the Inbox**, the 20 that came with the app too. Up = keep, down = drop, sideways = look
   at the others first. A tap on a category shows only its cards. What is not decided stays there.
-- **"+"** saves a rough note. Until the sync works, it is also how Claude's cards get in: the owner copies
-  this and pastes it there. `sub` is a subcategory's name; the fields of `body` are in the contract.
+- **Claude's cards come with the sync**: `POST /cards` in the contract, and they are in the Inbox a moment later.
+- **"+"** saves a rough note. It also still takes pasted cards, but **the owner does not want to paste** (2026-12-25). `sub` is a subcategory's name; the fields of `body` are in the contract.
 
   ```json
   {"cards": [{"kind": "word", "sub": "New words", "body": {"title": "candid", "answer": "Honest.", "uzbek": "ochiq"}}]}
@@ -55,14 +68,14 @@ They hold the phone in the right hand and use the thumb. What is used most sits 
 
 ## Later
 
-Saying an answer out loud, search and a Mnemonics category come after step 5. In the lab they are only
+Saying an answer out loud, search and a Mnemonics category come after step 6. In the lab they are only
 pictures, so the app has no buttons for them yet.
 
 ## Run it
 
 ```bash
 flutter test                                                  # every card on two screen sizes, day and night
-flutter build apk --release --target-platform android-arm64   # build/app/outputs/flutter-apk/app-release.apk
+tool/build.sh                                                 # build/app/outputs/flutter-apk/app-release.apk, with the key
 tool/test-phone.sh                                            # a test phone without a window
 adb -s emulator-5580 install -r build/app/outputs/flutter-apk/app-release.apk
 adb -s emulator-5580 exec-out screencap -p > screen.png
@@ -76,7 +89,7 @@ tool/test-phone.sh stop
 | | |
 |---|---|
 | `lib/look.dart` | every colour, letter size, corner and movement. Change the look here |
-| `lib/data/` | what a card is (`models.dart`), everything the screens show (`deck.dart`), the database (`store.dart`), when a card comes back (`schedule.dart`), pasted cards (`paste.dart`), what the app starts with (`starter.dart`), the versions (`versions.dart`) |
+| `lib/data/` | what a card is (`models.dart`), everything the screens show (`deck.dart`), the database (`store.dart`), the sync (`sync.dart`), when a card comes back (`schedule.dart`), pasted cards (`paste.dart`), what the app starts with (`starter.dart`), the versions (`versions.dart`) |
 | `lib/screens/` | one file per screen |
 | `lib/widgets/` | the shared pieces, the card that flips and swipes, the two sides of each kind of card |
 

@@ -6,8 +6,8 @@ Decided by the owner, 2026-12-14 and 15. What is built so far is in `app/README.
 - **What goes in:** new things they learn, English words from the books they read, and the ideas of a book, not only
   its words.
 - **No typing cards in one by one.** This is the main reason the app exists. Claude makes them: from a chat ("put
-  this in as a flashcard"), from JSON, or from files such as a word list or notes on a book. Today only pasted JSON
-  works, through "+".
+  this in as a flashcard"), from JSON, or from files such as a word list or notes on a book. The sync brings them to
+  the Inbox (since 2026-12-25). **Not by copying JSON**: the owner refused to paste.
 - **A card can be anything that shows the idea best**, HTML and animations too, not only text and pictures. Today the
   only moving pictures are the two built into the app (`Demo` in `models.dart`). The contract leaves files for later.
 

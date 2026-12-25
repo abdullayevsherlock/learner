@@ -10,48 +10,68 @@ import 'store.dart';
 class Deck extends ChangeNotifier {
   Deck({
     required List<Category> categories,
-    required this.subs,
+    required List<Sub> subs,
     List<Flashcard> cards = const [],
     List<Note> notes = const [],
     List<Review> reviews = const [],
     this.newPerDay = 10,
     DateTime Function()? now,
     Store? store,
-  }) : _categories = categories,
-       _cards = {for (final c in cards) c.id: c},
-       _notes = {for (final n in notes) n.id: n},
-       _now = now ?? DateTime.now,
+  }) : _now = now ?? DateTime.now,
        _store = store {
-    reviews.forEach(_remember);
+    _fill(categories, subs, cards, notes, reviews);
   }
 
   static Future<Deck> open(Store store, {DateTime Function()? now}) async {
     await store.addMissing('cats', starterCategories.map((c) => c.toJson()));
     await store.addMissing('subs', starterSubs.map((s) => s.toJson()));
     await store.addMissing('cards', starterCards.map((c) => c.toJson()));
+    final deck = Deck(categories: const [], subs: const [], now: now, store: store);
+    await deck.reload();
+    return deck;
+  }
 
-    int place(int a, int b, String nameA, String nameB) => a != b ? a - b : nameA.compareTo(nameB);
-    final categories = [for (final j in await store.all('cats')) Category.fromJson(j)]..sort((a, b) => place(a.pos, b.pos, a.name, b.name));
+  /// Reads everything from the phone's database again, after a sync brought something new.
+  Future<void> reload() async {
+    Map<String, List<Json>> all;
+    int seen;
+    do {
+      await saved;
+      seen = _changes;
+      all = await _store!.everything();
+    } while (seen != _changes); // the owner did something meanwhile, and it is not in what was read
+
+    int place(num a, num b, String nameA, String nameB) => a != b ? a.compareTo(b) : nameA.compareTo(nameB);
+    final categories = [for (final j in all['cats']!) Category.fromJson(j)]..sort((a, b) => place(a.pos, b.pos, a.name, b.name));
     final byId = {for (final c in categories) c.id: c};
-    final subs = [for (final j in await store.all('subs')) Sub.fromJson(j, byId)]..sort((a, b) => place(a.pos, b.pos, a.name, b.name));
+    final subs = [for (final j in all['subs']!) Sub.fromJson(j, byId)]..sort((a, b) => place(a.pos, b.pos, a.name, b.name));
     final subById = {for (final s in subs) s.id: s};
     // A place this phone does not know keeps its id, so saving the card does not lose it.
     Sub subOf(String? id) => id == null ? noSub : subById[id] ??= Sub(id: id, name: noSub.name, parents: const [noCategory]);
-    return Deck(
-      categories: categories,
-      subs: subs,
-      cards: [for (final j in await store.all('cards')) Flashcard.fromJson(j, subOf)],
-      notes: [for (final j in await store.all('notes')) Note.fromJson(j)],
-      reviews: [for (final j in await store.all('reviews')) Review.fromJson(j)],
-      now: now,
-      store: store,
+    _fill(
+      categories,
+      subs,
+      [for (final j in all['cards']!) Flashcard.fromJson(j, subOf)],
+      [for (final j in all['notes']!) Note.fromJson(j)],
+      [for (final j in all['reviews']!) Review.fromJson(j)],
     );
+    notifyListeners();
   }
 
-  final List<Category> _categories;
-  final List<Sub> subs;
-  final Map<String, Flashcard> _cards;
-  final Map<String, Note> _notes;
+  void _fill(List<Category> categories, List<Sub> subs, List<Flashcard> cards, List<Note> notes, List<Review> reviews) {
+    _categories = categories;
+    _subs = subs;
+    _cards = {for (final c in cards) c.id: c};
+    _notes = {for (final n in notes) n.id: n};
+    _memory.clear();
+    _days.clear();
+    reviews.forEach(_remember);
+  }
+
+  late List<Category> _categories;
+  late List<Sub> _subs;
+  late Map<String, Flashcard> _cards;
+  late Map<String, Note> _notes;
   final Map<String, Memory> _memory = {}; // by card
   final Set<DateTime> _days = {}; // days with a review
   final int newPerDay; // how many cards that were never reviewed come into Today in a day
@@ -60,6 +80,15 @@ class Deck extends ChangeNotifier {
 
   /// Told when something could not be saved, so the owner knows.
   void Function()? onSaveFailed;
+
+  /// Told when the owner changed something, so it can be synced.
+  void Function()? onChange;
+
+  int _changes = 0;
+
+  /// Done when every change so far is in the database.
+  Future<void> get saved => _saving;
+  Future<void> _saving = Future.value();
 
   // ---------- Today ----------
 
@@ -119,6 +148,7 @@ class Deck extends ChangeNotifier {
 
   List<Flashcard> get cards => [for (final c in _cards.values) if (c.state == CardState.active) c];
 
+  List<Sub> get subs => _subs;
   List<Category> get categories => [..._categories, if (cards.any((c) => !c.hasPlace)) noCategory];
   List<Sub> subsOf(Category category) =>
       category == noCategory ? {for (final c in cards) if (!c.hasPlace) c.sub}.toList() : [for (final s in subs) if (s.parents.contains(category)) s];
@@ -137,7 +167,7 @@ class Deck extends ChangeNotifier {
   List<Note> get notes => _notes.values.toList().reversed.toList();
 
   /// Keeps a card, drops it, puts it back in the inbox, or gives it another place.
-  void move(Flashcard card, {CardState? state, Sub? sub}) => _putCards([_cards[card.id]!.moved(_now(), state: state, sub: sub)]);
+  void move(Flashcard card, {CardState? state, Sub? sub}) => _putCards([(_cards[card.id] ?? card).moved(_now(), state: state, sub: sub)]);
 
   /// Saves what was written under "+". Cards pasted as JSON go to the inbox, anything else is a note.
   /// Answers how many new cards came, or null for a note. Throws [BadCards].
@@ -153,8 +183,8 @@ class Deck extends ChangeNotifier {
     return _cards.length - before;
   }
 
-  void changeNote(Note note, String text) => _putNote(note.changed(_now(), text: text.trim()));
-  void deleteNote(Note note) => _putNote(note.changed(_now(), deleted: true));
+  void changeNote(Note note, String text) => _putNote((_notes[note.id] ?? note).changed(_now(), text: text.trim()));
+  void deleteNote(Note note) => _putNote((_notes[note.id] ?? note).changed(_now(), deleted: true));
 
   void _putNote(Note note) {
     note.deletedAt == null ? _notes[note.id] = note : _notes.remove(note.id);
@@ -170,7 +200,13 @@ class Deck extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _save(String list, List<Json> items) async {
+  void _save(String list, List<Json> items) {
+    _changes++;
+    _saving = Future.wait([_saving, _write(list, items)]);
+    onChange?.call();
+  }
+
+  Future<void> _write(String list, List<Json> items) async {
     try {
       await _store?.save(list, items);
     } catch (e, stack) {
