@@ -38,6 +38,7 @@ class CardView extends StatelessWidget {
     return FlipCard(
       key: flipKey,
       turned: memory.turned,
+      keepBoth: card.kind == Kind.html,
       arrives: arrives,
       throws: throws,
       onGone: onGone,

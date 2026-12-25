@@ -2,7 +2,7 @@
 
 Decided by the owner, 2026-12-25.
 
-**Feedback on a card: yes**, step 5 in `app/README.md`. The owner did not like something on a card, or wants it changed
+**Feedback on a card: yes**, step 6 in `app/README.md`. The owner did not like something on a card, or wants it changed
 a little: they write a few words on the card, and go through all the feedback with Claude later.
 
 - A new list `feedback` (`card_id`, `text`, done or not) next to `notes`. Claude reads it and proposes the changed card.

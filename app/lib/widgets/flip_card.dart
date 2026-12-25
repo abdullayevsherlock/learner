@@ -17,6 +17,7 @@ class FlipCard extends StatefulWidget {
     required this.front,
     this.back,
     this.turned = false,
+    this.keepBoth = false,
     this.arrives = false,
     this.throws = Throws.none,
     this.onTap,
@@ -27,6 +28,7 @@ class FlipCard extends StatefulWidget {
   final Widget front;
   final Widget? back;
   final bool turned; // the back is up
+  final bool keepBoth; // both sides are always there, also the one that is not up: a web page is slow to start
   final bool arrives; // comes in with a small move
   final Throws throws;
   final VoidCallback? onTap;
@@ -146,8 +148,19 @@ class FlipCardState extends State<FlipCard> with TickerProviderStateMixin {
     );
   }
 
+  /// The side that is not up lies under the other one, cut to its shape. It is really drawn there: a web page
+  /// that is not on the screen draws nothing, and the card would turn to an empty side.
+  /// What is on a side [moves] only while the card itself does not: both at once is too much for a smooth turn.
+  static Widget _kept(String name, Widget side, {required bool up, required bool moves}) => ClipRRect(
+    key: ValueKey(name),
+    clipBehavior: up ? Clip.none : Clip.antiAlias,
+    borderRadius: BorderRadius.circular(Corner.panel),
+    child: ExcludeSemantics(excluding: !up, child: TickerMode(enabled: moves, child: side)),
+  );
+
   Widget _sides() {
     final t = _turn.value, showBack = t >= .5 && widget.back != null;
+    final still = _dy == 0 && _leaving == null && _enter.isCompleted;
     final strength = (_dy.abs() / _enough).clamp(0.0, 1.0);
     return Stack(
       fit: StackFit.expand,
@@ -157,7 +170,16 @@ class FlipCardState extends State<FlipCard> with TickerProviderStateMixin {
           transform: Matrix4.identity()
             ..setEntry(3, 2, 1 / 1600)
             ..rotateY(showBack ? pi * (1 - t) : -pi * t),
-          child: showBack ? widget.back : widget.front,
+          child: widget.keepBoth && widget.back != null
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (showBack) _kept('front', widget.front, up: false, moves: false),
+                    _kept('back', widget.back!, up: showBack, moves: t == 1 && still),
+                    if (!showBack) _kept('front', widget.front, up: true, moves: t == 0 && still),
+                  ],
+                )
+              : (showBack ? widget.back : widget.front),
         ),
         // Each stamp is on the half of the card that is still on the screen.
         if (_dy < 0 && widget.throws == Throws.upAndDown)

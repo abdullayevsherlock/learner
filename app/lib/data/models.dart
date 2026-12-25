@@ -88,6 +88,7 @@ enum Kind {
   picture('Look and name', seconds: 20),
   say('Say it yourself', seconds: 45),
   question('How it works', seconds: 25),
+  html('One of a kind', seconds: 30), // Claude drew the whole card as a small web page
   thought('One thought', seconds: 30); // only read again, never graded
 
   const Kind(this.title, {required this.seconds});
@@ -132,7 +133,12 @@ class Flashcard {
   final CardState state;
   final String createdAt, updatedAt;
 
-  Kind get kind => Kind.values.asNameMap()[kindName] ?? Kind.question;
+  /// A kind this app does not know, or a page without one of its sides, is shown simply.
+  Kind get kind => switch (Kind.values.asNameMap()[kindName]) {
+    null => Kind.question,
+    Kind.html when frontHtml == null || backHtml == null => Kind.question,
+    final kind => kind,
+  };
   bool get hasPlace => sub.home != noCategory;
 
   String get title => _text('title') ?? '?'; // the word, the name, or the quote
@@ -146,6 +152,8 @@ class Flashcard {
   String? get uzbek => _text('uzbek');
   String? get code => _text('code'); // a command or a shortcut
   String? get from => _text('from'); // where the card came from, or who said the quote
+  String? get frontHtml => _text('front'); // the two sides of an html card
+  String? get backHtml => _text('back');
   Demo? get demo => Demo.values.asNameMap()[_text('demo')];
 
   /// What a good answer says.

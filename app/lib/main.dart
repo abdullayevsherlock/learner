@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'data/deck.dart';
+import 'data/models.dart';
 import 'data/store.dart';
 import 'data/sync.dart';
 import 'data/versions.dart';
 import 'look.dart';
 import 'screens/home.dart';
+import 'widgets/html_side.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +18,14 @@ Future<void> main() async {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final store = await Store.open(), deck = await Deck.open(store);
   runApp(LearnerApp(deck: deck, versions: await Versions.load(), sync: await Sync.start(deck, store)));
+  void warmUp() {
+    if (!deck.cards.followedBy(deck.inbox).any((c) => c.kind == Kind.html)) return;
+    deck.removeListener(warmUp);
+    Timer(const Duration(seconds: 1), warmUpPages); // not while the first screen is being drawn
+  }
+
+  deck.addListener(warmUp); // the first html card can come with a sync
+  warmUp();
 }
 
 class LearnerApp extends StatelessWidget {

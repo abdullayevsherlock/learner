@@ -54,6 +54,8 @@ void main() {
       expect(find.text(mine.changes.first), findsNothing, reason: 'closed at first');
       for (final v in versions.all) {
         await t.scrollUntilVisible(find.text(v.title), 80, scrollable: find.byType(Scrollable).hitTestable().first);
+        await t.ensureVisible(find.text(v.title)); // found can also mean: just under the edge
+        await settle(t);
         await tap(t, v.title);
         await t.scrollUntilVisible(find.text(v.changes.last), 80, scrollable: find.byType(Scrollable).hitTestable().first);
       }

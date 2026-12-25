@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.0",
+    "build": 6,
+    "date": "2026-12-25",
+    "title": "Cards that can look like anything",
+    "changes": [
+      "A new kind of card: Claude draws both sides of it, with its own letters, colours and moving pictures. It flips and swipes like the others, and works without the internet.",
+      "Such cards come with the sync, so a new design needs no new version of the app. The first one, “Cache stampede”, is in your Inbox."
+    ]
+  },
+  {
     "version": "0.4.0",
     "build": 5,
     "date": "2026-12-25",

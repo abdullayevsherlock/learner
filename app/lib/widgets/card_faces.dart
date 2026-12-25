@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../data/models.dart';
 import '../look.dart';
 import 'demos.dart';
+import 'html_side.dart';
 import 'pieces.dart';
 
 class CardFront extends StatelessWidget {
@@ -31,11 +32,8 @@ class CardFront extends StatelessWidget {
         bottom: Text('Watch the little screen.', style: quiet),
         children: [if (card.demo != null) DemoScreen(card.demo!), const SizedBox(height: 14), Text(card.ask, style: Letters.question)],
       ),
-      Kind.question => _Face(
-        card: card,
-        bottom: Text('Answer in your head, then check yourself.', style: quiet),
-        children: [Text(card.ask, style: Letters.question)],
-      ),
+      Kind.question => _question(card, quiet),
+      Kind.html => HtmlSide(card: card, html: card.frontHtml!, plain: _question(card, quiet)),
       Kind.say => _Face(
         card: card,
         top: [const SizedBox(height: 6), Text(card.ask, style: Letters.question), const SizedBox(height: 14)],
@@ -54,6 +52,12 @@ class CardFront extends StatelessWidget {
       ),
     };
   }
+
+  static Widget _question(Flashcard card, TextStyle quiet) => _Face(
+    card: card,
+    bottom: Text('Answer in your head, then check yourself.', style: quiet),
+    children: [Text(card.ask, style: Letters.question)],
+  );
 }
 
 class CardBack extends StatelessWidget {
@@ -108,7 +112,7 @@ class CardBack extends StatelessWidget {
         ],
       );
     }
-    return _Face(
+    final plain = _Face(
       card: card,
       bottom: from,
       children: [
@@ -130,6 +134,7 @@ class CardBack extends StatelessWidget {
         ],
       ],
     );
+    return card.kind == Kind.html ? HtmlSide(card: card, html: card.backHtml!, plain: plain) : plain;
   }
 }
 

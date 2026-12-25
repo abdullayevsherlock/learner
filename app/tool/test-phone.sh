@@ -38,7 +38,7 @@ tag.id=google_apis_playstore
 CONFIG
 
 ANDROID_AVD_HOME=$home nohup $sdk/emulator/emulator -avd learner -port 5580 \
-  -no-window -no-audio -no-boot-anim -no-snapshot > "$home/log.txt" 2>&1 &
+  -gpu host -no-window -no-audio -no-boot-anim -no-snapshot > "$home/log.txt" 2>&1 &
 
 for i in {1..90}; do
   if [[ "$($adb -s emulator-5580 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then

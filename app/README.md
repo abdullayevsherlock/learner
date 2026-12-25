@@ -9,9 +9,10 @@ Flutter, for Android (8.0 and newer). The look comes from [../look-lab](../look-
 | 1 | The final look with sample cards: Today, a review with flipping and swiping, Library | **done**, 2026-12-22; gestures, sound and SWE from the owner's feedback, 2026-12-23 |
 | 2 | Real cards: saved on the phone, FSRS decides when they come back, the "+" button, Inbox | **done**, 2026-12-24 |
 | 3 | Sync with the monoblock | **done**, 2026-12-25 |
-| 4 | "Add this to Learner": Claude makes the card | next |
-| 5 | Feedback on a card: a few words, to go through with Claude | |
-| 6 | Progress, and backups to Telegram | |
+| 4 | "Add this to Learner": Claude makes the card | **done**, 2026-12-25; nothing changed in the app |
+| 5 | Cards in HTML: any look, any movement, and no new APK for a new design | **first one built**, 2026-12-25. The owner tries on their phone if it feels right |
+| 6 | Feedback on a card: a few words, to go through with Claude | next |
+| 7 | Progress, and backups to Telegram | |
 
 Everything is saved the way the contract with the backend says (`lrn-contract.md`, see [../CLAUDE.md](../CLAUDE.md)):
 the ids, the times, and what is not sent yet (`unsent`).
@@ -32,7 +33,11 @@ the ids, the times, and what is not sent yet (`unsent`).
 
 - **New cards wait in the Inbox**, the 20 that came with the app too. Up = keep, down = drop, sideways = look
   at the others first. A tap on a category shows only its cards. What is not decided stays there.
-- **Claude's cards come with the sync**: `POST /cards` in the contract, and they are in the Inbox a moment later.
+- **Claude's cards come with the sync.** The owner says "add this to Learner" (or `a2l`) in any Claude Code session;
+  how is in the owner's brief, `skills/a2l/`. It sends them to the backend, and they are in the Inbox a moment later.
+- **An `html` card** is a small web page for each side, for what is best seen moving. What it can use is in the
+  contract. The app keeps every touch, so it flips and swipes like the others. A page stands still while its card
+  moves: with both at once a flip was 2 to 5 times slower.
 - **"+"** saves a rough note. It also still takes pasted cards, but **the owner does not want to paste** (2026-12-25). `sub` is a subcategory's name; the fields of `body` are in the contract.
 
   ```json
@@ -68,7 +73,7 @@ They hold the phone in the right hand and use the thumb. What is used most sits 
 
 ## Later
 
-Saying an answer out loud, search and a Mnemonics category come after step 6. In the lab they are only
+Saying an answer out loud, search and a Mnemonics category come after step 7. In the lab they are only
 pictures, so the app has no buttons for them yet.
 
 ## Run it
@@ -91,7 +96,7 @@ tool/test-phone.sh stop
 | `lib/look.dart` | every colour, letter size, corner and movement. Change the look here |
 | `lib/data/` | what a card is (`models.dart`), everything the screens show (`deck.dart`), the database (`store.dart`), the sync (`sync.dart`), when a card comes back (`schedule.dart`), pasted cards (`paste.dart`), what the app starts with (`starter.dart`), the versions (`versions.dart`) |
 | `lib/screens/` | one file per screen |
-| `lib/widgets/` | the shared pieces, the card that flips and swipes, the two sides of each kind of card |
+| `lib/widgets/` | the shared pieces, the card that flips and swipes, the two sides of each kind of card, and the page of an `html` card (`html_side.dart`) |
 
 - Gradle is 9.4.1, newer than Flutter's default, because this Mac's Android Studio has Java 25.
 - **The app has its own signing key**, in `~/.android/learner/` on the Mac, never in this repo. Without that
