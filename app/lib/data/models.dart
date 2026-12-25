@@ -1,5 +1,5 @@
-/// What the app is made of. The fields are the ones in the contract with the backend (`lrn.md`), so
-/// what is saved on the phone can be sent as it is.
+/// What the app is made of. The fields are the ones in the contract with the backend
+/// (`lrn-contract.md`), so what is saved on the phone can be sent as it is.
 library;
 
 import 'package:uuid/uuid.dart';

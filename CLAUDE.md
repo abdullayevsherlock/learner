@@ -1,21 +1,29 @@
 # learner
 
 The owner's own flashcards app, **for Android first**, developed on the MacBook. The idea is in
-`../_abdullayevsh_claude/3y-project-ideas/flashcards.md`.
+`.claude/memory/notes/idea.md`.
 
 | Folder | What |
 |---|---|
 | [app/](app/README.md) | the app, in **Flutter**. Its README says what is built, what comes next and how to run it |
 | [look-lab/](look-lab/README.md) | where the owner chose the design (2026-12-22), before any app code. The app follows its final look |
 
-The backend is another repo, `m-sync-api`, one for all the owner's apps. What this app and the backend
-send each other is agreed for now: `../_abdullayevsh_claude/3y-project-ideas/m-sync-api/lrn.md`.
+The backend is another repo, `../m-sync-api`, one for all the owner's apps. Its part for this app is built and
+runs on the monoblock; the app does not sync with it yet. What the two send each other is the contract:
+`../m-sync-api/.claude/memory/notes/lrn-contract.md`.
 
 **Do not wait for the owner's phone.** They use it all day and can't leave it on a cable. Check
 everything on the test phone (`app/tool/test-phone.sh`), then show the result: screenshots, and the
 APK when it is worth installing. They want to give a prompt and see the result.
 
 This repo is **public** on GitHub: no secrets or personal details in committed files.
+
+## Memory
+
+Memory and notes for this project are kept in `.claude/memory/`, one file per note in `notes/`, not in
+Claude's local memory folder. They are public like the rest of the repo; "push" sends them with the code.
+
+@.claude/memory/MEMORY.md
 
 ## The owner's brief: `../_abdullayevsh_claude/`
 

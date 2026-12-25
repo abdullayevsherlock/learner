@@ -12,7 +12,7 @@ Flutter, for Android (8.0 and newer). The look comes from [../look-lab](../look-
 | 4 | "Add this to Learner": Claude makes the card | |
 | 5 | Progress, and backups to Telegram | |
 
-Everything is saved the way the contract with the backend says (`lrn.md`, see [../CLAUDE.md](../CLAUDE.md)):
+Everything is saved the way the contract with the backend says (`lrn-contract.md`, see [../CLAUDE.md](../CLAUDE.md)):
 the ids, the times, and what is not sent yet (`unsent`). Step 3 only adds the sending.
 
 ## How cards come and go
