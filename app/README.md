@@ -18,7 +18,7 @@ the ids, the times, and what is not sent yet (`unsent`). Step 3 only adds the se
 ## How cards come and go
 
 - **New cards wait in the Inbox**, the 20 that came with the app too. Up = keep, down = drop, sideways = look
-  at the others first. What is not decided stays there.
+  at the others first. A tap on a category shows only its cards. What is not decided stays there.
 - **"+"** saves a rough note. Until the sync works, it is also how Claude's cards get in: the owner copies
   this and pastes it there. `sub` is a subcategory's name; the fields of `body` are in the contract.
 

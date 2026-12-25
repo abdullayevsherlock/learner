@@ -16,9 +16,10 @@ import 'note.dart';
 /// The new cards next to each other: up keeps, down drops, like in a review. Sideways looks at the
 /// others, so the easy ones can be decided first. What is not decided stays in the inbox.
 class SortScreen extends StatefulWidget {
-  const SortScreen({super.key, required this.deck, required this.cards});
+  const SortScreen({super.key, required this.deck, required this.cards, this.topic});
   final Deck deck;
   final List<Flashcard> cards;
+  final String? topic; // when these are only the cards of one category
 
   @override
   State<SortScreen> createState() => _SortScreenState();
@@ -141,7 +142,7 @@ class _SortScreenState extends State<SortScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Text('All sorted', style: Letters.title),
+                                Text(widget.topic == null ? 'All sorted' : '${widget.topic}: all sorted', style: Letters.title),
                                 const SizedBox(height: 18),
                                 Text(
                                   kept == 0 ? 'Nothing was kept.' : '${countOf(kept, 'card')} went to your Library, and will come in Today.',

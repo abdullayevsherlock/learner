@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.1",
+    "build": 4,
+    "date": "2026-12-24",
+    "title": "The Inbox by topic",
+    "changes": [
+      "Inbox: tap a topic, like SWE, to look through only its new cards. “Look through them” still shows all of them."
+    ]
+  },
+  {
     "version": "0.3.0",
     "build": 3,
     "date": "2026-12-24",

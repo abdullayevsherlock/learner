@@ -29,6 +29,9 @@ class InboxScreen extends StatelessWidget {
     if (saved != null && context.mounted) showNote(context, saved);
   }
 
+  void _sort(BuildContext context, List<Flashcard> cards, {String? topic}) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SortScreen(deck: deck, cards: cards, topic: topic)));
+
   /// Like in the Library; cards without a place come last.
   int _order(Category c) => c == noCategory ? deck.categories.length : deck.categories.indexOf(c);
 
@@ -40,12 +43,9 @@ class InboxScreen extends StatelessWidget {
       return PageBody(
         bottom: cards.isEmpty
             ? null
-            : BigKey(
-                'Look through them',
-                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SortScreen(deck: deck, cards: cards))),
-              ),
+            : BigKey('Look through them', onTap: () => _sort(context, cards)),
         children: [
-          PageTitle(cards.isEmpty ? 'Inbox' : countOf(cards.length, 'new card'), cards.isEmpty ? 'No new cards' : 'Keep the good ones, drop the rest'),
+          PageTitle(cards.isEmpty ? 'Inbox' : countOf(cards.length, 'new card'), cards.isEmpty ? 'No new cards' : 'Tap a topic to see only its cards'),
           const SizedBox(height: 18),
           if (cards.isEmpty)
             const Panel(
@@ -59,7 +59,14 @@ class InboxScreen extends StatelessWidget {
                   category: category,
                   title: category.name,
                   line: {for (final c in cards) if (c.sub.home == category) c.sub.name}.join(', '),
-                  trailing: Text('${cards.where((c) => c.sub.home == category).length}', style: Letters.count),
+                  trailing: Row(
+                    spacing: 8,
+                    children: [
+                      Text('${cards.where((c) => c.sub.home == category).length}', style: Letters.count),
+                      Icon(LucideIcons.chevronRight, size: 22, color: look.cardInk),
+                    ],
+                  ),
+                  onTap: () => _sort(context, [for (final c in cards) if (c.sub.home == category) c], topic: category.name),
                 ),
               ),
             ],

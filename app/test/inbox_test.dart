@@ -73,6 +73,27 @@ void main() {
     expect(find.bySemanticsLabel('Undo'), findsNothing);
   });
 
+  testWidgets('a tap on a topic shows only its cards', (t) async {
+    final deck = await start(t, cards: newDeck());
+    await tap(t, 'Open Inbox');
+    await tap(t, 'Books');
+    expect(find.text('1 of 2'), findsOneWidget);
+    expect(find.text('Books, Quotes'), findsOneWidget);
+    await tap(t, 'Keep');
+    expect(find.text('Books, Summaries'), findsOneWidget);
+    await tap(t, 'Drop');
+    expect(find.text('Books: all sorted'), findsOneWidget);
+    await tap(t, 'Back');
+    expect(deck.inbox.length, 18);
+    expect(find.text('Books'), findsNothing, reason: 'nothing new is left there');
+    await tap(t, 'SWE');
+    expect(find.text('1 of 10'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Stop and go back'));
+    await settle(t);
+    await tap(t, 'Look through them');
+    expect(find.text('1 of 18'), findsOneWidget);
+  });
+
   testWidgets('deciding the last one shows the one before it; leaving keeps the rest in the inbox', (t) async {
     final deck = await start(t, cards: Deck(categories: starterCategories, subs: starterSubs, cards: starterCards.take(3).toList()));
     await tap(t, 'Open Inbox');
