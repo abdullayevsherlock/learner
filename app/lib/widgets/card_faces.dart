@@ -33,7 +33,7 @@ class CardFront extends StatelessWidget {
         children: [if (card.demo != null) DemoScreen(card.demo!), const SizedBox(height: 14), Text(card.ask, style: Letters.question)],
       ),
       Kind.question => _question(card, quiet),
-      Kind.html => HtmlSide(card: card, html: card.frontHtml!, plain: _question(card, quiet)),
+      Kind.html => HtmlSide(card: card, front: true, plain: _question(card, quiet)),
       Kind.say => _Face(
         card: card,
         top: [const SizedBox(height: 6), Text(card.ask, style: Letters.question), const SizedBox(height: 14)],
@@ -134,7 +134,7 @@ class CardBack extends StatelessWidget {
         ],
       ],
     );
-    return card.kind == Kind.html ? HtmlSide(card: card, html: card.backHtml!, plain: plain) : plain;
+    return card.kind == Kind.html ? HtmlSide(card: card, front: false, plain: plain) : plain;
   }
 }
 

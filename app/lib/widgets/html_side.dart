@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -8,14 +9,14 @@ import '../data/models.dart';
 import '../look.dart';
 import 'pieces.dart';
 
-/// One side of an `html` card. The card's own page fills all of it, the band on top too.
+/// One side of an `html` card: a page that fills all of it, the band on top too.
 ///
 /// The page only shows and moves. Every touch goes to the card around it, so it flips and swipes like any
 /// other card. It has no network, and it stands still while its side is not up (that comes in as [TickerMode]).
 class HtmlSide extends StatefulWidget {
-  const HtmlSide({super.key, required this.card, required this.html, required this.plain});
+  const HtmlSide({super.key, required this.card, required this.front, required this.plain});
   final Flashcard card;
-  final String html;
+  final bool front;
   final Widget plain; // instead of the page, where there is no web view (in the tests)
 
   @override
@@ -43,13 +44,13 @@ class _HtmlSideState extends State<HtmlSide> {
         ),
       )
       ..addJavaScriptChannel('Learner', onMessageReceived: (_) => _drawn());
+    // The page gets the size of the letters from the app, so the phone must not change them once more.
+    if (_web?.platform case final AndroidWebViewController android) android.setTextZoom(100);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The letters grow as in the rest of the app, and stop at the same point.
-    if (_web?.platform case final AndroidWebViewController android) android.setTextZoom((MediaQuery.textScalerOf(context).scale(1) * 100).round());
     _load();
     final up = TickerMode.of(context);
     if (up == _up) return;
@@ -69,9 +70,16 @@ class _HtmlSideState extends State<HtmlSide> {
     super.dispose();
   }
 
-  /// Again only when something on it changed: the card, its place, or day and night.
+  /// Again only when something it was told changed: the card, its place, the letters, or day and night.
   void _load() {
-    final page = htmlPage(widget.html, card: widget.card, look: Look.of(context));
+    final card = widget.card, front = widget.front;
+    final page = htmlPage(
+      (front ? card.frontHtml : card.backHtml) ?? '',
+      card: card,
+      look: Look.of(context),
+      front: front,
+      letters: MediaQuery.textScalerOf(context).scale(1),
+    );
     if (page == _page) return;
     _page = page;
     _ready = false;
@@ -120,20 +128,35 @@ void warmUpPages() {
   if (_warm == null && WebViewPlatform.instance != null) _warm = WebViewController()..loadHtmlString('');
 }
 
-/// The whole page around a card's own [html]: the app's letters and colours to use, and nothing from outside.
+/// The whole page around a card's own [html]. The app tells it everything it could need, the way a widget gets its
+/// arguments: as CSS variables, as classes on `html`, and as `app` for a script. **It only tells.** What the card
+/// does with it is up to the card. One that wants the look of the app's own cards asks for `assets/card.css`.
+///
 /// What a card can count on is in the contract, so add here, but do not rename.
-String htmlPage(String html, {required Flashcard card, required Look look}) {
-  final band = look.colourOf(card.sub.home.colour);
-  final place = '${card.sub.home.name}, ${card.sub.name}'.replaceAll(RegExp(r'[\\"<\n]'), ' ');
+String htmlPage(String html, {required Flashcard card, required Look look, required bool front, double letters = 1}) {
+  final sub = card.sub, band = look.colourOf(sub.home.colour), night = !look.lightCard;
   final colours = {
-    'card': look.card, 'card2': look.card2, 'ink': look.cardInk, 'ink2': look.cardInk2, 'mark': look.mark, //
-    'accent': look.accent, 'accent-ink': look.accentInk, 'good': look.good, 'bad': look.bad, 'band': band.fill, 'band-ink': band.ink,
+    'card': look.card, 'card2': look.card2, 'lip': look.cardLip, 'ink': look.cardInk, 'ink2': look.cardInk2, //
+    'mark': look.mark, 'accent': look.accent, 'accent-ink': look.accentInk, 'good': look.good, 'bad': look.bad,
+    'band': band.fill, 'band-ink': band.ink,
+    for (final (i, c) in look.categories.indexed) ...{'c$i': c.fill, 'c$i-ink': c.ink},
   };
-  String font(String family, int weight, String file) =>
-      '@font-face{font-family:$family;font-weight:$weight;src:url(fonts/$file.ttf)}';
+  final texts = {'place': '${sub.home.name}, ${sub.name}', 'emoji': sub.home.emoji, 'from': card.from ?? ''};
+  final variables = [
+    for (final c in colours.entries) '--${c.key}:${_css(c.value)}',
+    for (final t in texts.entries) '--${t.key}:"${t.value.replaceAll(RegExp(r'[\\"<\n]'), ' ')}"',
+    '--letters:$letters',
+  ];
+  final app = {
+    'night': night, 'side': front ? 'front' : 'back', 'letters': letters, //
+    'category': sub.home.name, 'sub': sub.name, 'emoji': sub.home.emoji,
+    'card': {'title': card.title, 'ask': card.ask, 'answer': card.answer, 'from': card.from},
+    'colours': {for (final c in colours.entries) c.key: _css(c.value)},
+  };
+  String font(String family, int weight, String file) => '@font-face{font-family:$family;font-weight:$weight;src:url(fonts/$file.ttf)}';
   return '''
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file: data:; img-src data:; media-src data:">
+<!DOCTYPE html><html lang="en" class="${night ? 'night' : 'day'} ${front ? 'front' : 'back'}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' file:; script-src 'unsafe-inline'; font-src file: data:; img-src data:; media-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 ${font(Letters.rounded, 500, 'MPLUSRounded1c-Medium')}
@@ -141,15 +164,26 @@ ${font(Letters.rounded, 700, 'MPLUSRounded1c-Bold')}
 ${font(Letters.rounded, 800, 'MPLUSRounded1c-ExtraBold')}
 ${font(Letters.book, 600, 'Literata-600')}
 ${font(Letters.book, 700, 'Literata-650')}
-:root{color-scheme:${look.lightCard ? 'light' : 'dark'};--place:"$place";${[for (final c in colours.entries) '--${c.key}:${_css(c.value)}'].join(';')}}
+:root{color-scheme:${night ? 'dark' : 'light'};${variables.join(';')};font-size:calc(16px*var(--letters))}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
-body{padding:22px;background:var(--card);color:var(--ink);font:500 16px/1.42 ${Letters.rounded},sans-serif}
+body{background:var(--card);color:var(--ink);font-family:${Letters.rounded},sans-serif}
 html:not(.up) *,html:not(.up) ::before,html:not(.up) ::after{animation-play-state:paused!important}
 </style>
 <script>
+const app=${jsonEncode(app).replaceAll('<', r'\u003c')};
 function learnerUp(up){document.documentElement.classList.toggle('up',up);dispatchEvent(new Event(up?'up':'down'))}
-addEventListener('load',()=>document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>Learner.postMessage('drawn')))))
+function learnerFit(){ // a part of card.css: nothing scrolls on a card, so what is too much gets smaller
+  const main=document.querySelector('main');
+  if(!main||!document.querySelector('link[href="card.css"]'))return;
+  for(let fit=1;fit>.55;fit-=.05){
+    document.documentElement.style.setProperty('--fit',fit);
+    const box=main.getBoundingClientRect(),style=getComputedStyle(main);
+    const right=box.right-parseFloat(style.paddingRight)+1,bottom=box.bottom-parseFloat(style.paddingBottom)+1;
+    if([...main.children].every(c=>{const r=c.getBoundingClientRect();return r.bottom<=bottom&&r.right<=right&&c.scrollWidth<=c.clientWidth+1}))break;
+  }
+}
+addEventListener('load',()=>document.fonts.ready.then(()=>{learnerFit();requestAnimationFrame(()=>requestAnimationFrame(()=>window.Learner?.postMessage('drawn')))}))
 </script></head><body>
 $html
 </body></html>''';

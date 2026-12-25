@@ -1,0 +1,47 @@
+/* The look of the app's own cards (lib/widgets/card_faces.dart and look.dart: change both together), for an html card
+   that wants it. Nothing here is forced: a card asks for it with one line, takes the pieces it likes, and changes the
+   rest in its own <style>. A card without that line gets none of this.
+
+     <link rel="stylesheet" href="card.css">
+     <div class="band"></div> <main> … </main> <footer> … </footer>
+
+   What every card is told, with or without this file (colours, --place, --letters…): lib/widgets/html_side.dart.
+
+   1rem is 10px of the app's letters. It follows the phone's letter size, and gets smaller by itself when <main> is
+   too full. So: rem for everything with text in it, px for lines and corners. */
+
+:root {
+  --out: cubic-bezier(.22, 1, .36, 1);
+  --spring: cubic-bezier(.34, 1.5, .64, 1);
+  --line: color-mix(in srgb, var(--ink) 14%, transparent); /* thin lines, and grey bars that stand for text */
+  font-size: calc(10px * var(--letters) * var(--fit, 1));
+}
+body { display: flex; flex-direction: column; font: 500 1.55rem/1.42 MPLUSRounded, sans-serif }
+
+/* The category's band: <div class="band"></div>, empty. */
+.band { flex: none; display: flex; align-items: center; gap: 10px; padding: 13px 22px; background: var(--band); color: var(--band-ink); font-size: calc(14px * var(--letters)); font-weight: 700 }
+.band::before { content: var(--emoji); flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-size: 17px; background: color-mix(in srgb, var(--band-ink) 14%, transparent) }
+.band::after { content: var(--place) }
+
+/* <main> is the middle of the card, <footer> the quiet line at the bottom. An empty footer says where the card is from. */
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; padding: 18px 22px 22px }
+main:has(+ footer) { padding-bottom: 14px }
+footer { flex: none; padding: 0 22px 22px; color: var(--ink2); font-size: calc(15.5px * var(--letters)) }
+footer:empty::before { content: var(--from) }
+
+/* Text */
+h1, h2, p { margin: 0 }
+.hero { font: 600 4.6rem/1.06 Literata; letter-spacing: -.015em } /* an English word */
+h1 { font: 600 3.2rem/1.1 Literata; letter-spacing: -.015em } /* the name of the thing, on the back */
+h2 { font: 700 2.7rem/1.24 Literata; letter-spacing: -.4px } /* the question, on the front */
+.answer { font-size: 2rem; line-height: 1.4 }
+.quiet { font-size: 1.4rem; line-height: 1.38; color: var(--ink2) }
+b { font-weight: 800; color: var(--mark) }
+code { font: 700 1.7rem/1.4 monospace; color: var(--mark); overflow-wrap: anywhere }
+
+/* A quiet box, and the place for a drawing. The drawing takes the height that is left. */
+.box { padding: 14px 16px; border-radius: 13px; background: var(--card2) }
+.stage { flex: 1 1 0; min-height: 130px; max-height: 300px; position: relative; overflow: hidden; border-radius: 14px; background: var(--card2) }
+.stage > svg { display: block; width: 100%; height: 100% }
+svg text { font: 700 13px MPLUSRounded; fill: var(--ink) }
+kbd { display: inline-block; min-width: 1.6em; padding: .15em .45em; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 3px 0 var(--lip); font: 700 1.5rem/1.3 MPLUSRounded; text-align: center }

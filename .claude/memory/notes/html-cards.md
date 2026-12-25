@@ -1,6 +1,7 @@
 # HTML cards, and an app without its own cards
 
-Talked through with the owner, 2026-12-25. **Part 1 is built** (0.5.0, the same day), and the owner tries it on their phone.
+Talked through with the owner, 2026-12-25. **Part 1 is built** (0.5.0, the same day), and the owner likes it.
+It is on the branch `html-cards`: **not in `main` until the owner says so.** They want to try more cards first.
 **Part 2 is not: wait for their word.**
 
 ## What the owner wants
@@ -11,13 +12,19 @@ Talked through with the owner, 2026-12-25. **Part 1 is built** (0.5.0, the same 
   ([idea.md](idea.md)), and 0.4.0 can't do it: a card is one of five kinds, text only, drawn by the app
   (`app/lib/widgets/card_faces.dart`), with two built-in animations (`demos.dart`).
 
-## 1. A new kind, `html`: built, not judged yet
+## 1. A new kind, `html`: built
 
 What a card can use is in the contract ("An `html` card"), and the app's side of it is `app/lib/widgets/html_side.dart`.
 The five kinds stay for everyday cards. The first `html` card is "Cache stampede".
 
-- **Next: the owner says if it feels right on their phone.** On the test phone (0.5.0) a flip is as smooth as on a plain
-  card, about 17 ms a frame. Only their phone can say the rest.
+- **It works well on the owner's phone** (their words, 2026-12-25). On the test phone a flip is as smooth as on a plain card.
+- **The card gets the context of the app, like props, and decides itself** (the owner, 2026-12-25). The first card had its
+  own colours, by day and by night, and looked like "some random thing": cards too different from each other are a
+  problem. But they also said: **"don't force them, just give"**. So the app tells every card everything, and adds
+  nothing to it. The look of the other cards is `card.css`, and a card asks for it with one line (0.5.1).
+- The first cards after that: six from `card-ideas/` and around it. Their source is only in the database, this repo is public.
+- **An `html` card has no sound key**, because it gets no touches. So English words are still better as `word`, unless the
+  movement helps more than the sound.
 - **Known and not solved:** a page needs a moment to load, so the card is empty for about half a second on the test
   phone when it comes in. If it bothers the owner: load the next card's pages ahead.
 - **Two things that made it work.** The hidden side is really drawn, under the other one; without that the card turned to an
@@ -46,5 +53,5 @@ it to Claude whether to build a small Capacitor app to compare; Claude chose not
 - What is around the cards works already: gestures, sync, FSRS, offline, tests. A rebuild would only bring it back to here.
 - The real gain of a web app (Capacitor): the app itself could change without a new APK, and a card would not be a
   web view inside another app.
-- **Look at it again if** part 1 feels bad on the owner's phone, or if nearly every card becomes HTML.
+- **Look at it again if** it feels bad later on the owner's phone, or if nearly every card becomes HTML.
   The cards and the backend do not depend on Flutter, so moving later loses no cards.

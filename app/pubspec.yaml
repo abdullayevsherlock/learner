@@ -2,7 +2,7 @@ name: learner
 description: "Flashcards that fit how I learn."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 0.5.0+6
+version: 0.5.1+7
 
 environment:
   sdk: ^3.9.2
@@ -32,6 +32,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/versions.json
+    - assets/card.css
   fonts:
     - family: MPLUSRounded
       fonts:

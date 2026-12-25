@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.5.1",
+    "build": 7,
+    "date": "2026-12-25",
+    "title": "HTML cards know the app",
+    "changes": [
+      "Every HTML card is now told about the app: day or night, its colours, the size of your letters, its category and more. The card decides what to do with it.",
+      "A card can ask for the look of the other cards: the band on top, the same letters and boxes. “Cache stampede” does that now, and so do the six new ones in your Inbox."
+    ]
+  },
+  {
     "version": "0.5.0",
     "build": 6,
     "date": "2026-12-25",
